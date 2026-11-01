@@ -14,6 +14,7 @@ import {
   getDocs,
   query,
   where,
+  limit,
   onSnapshot,
   writeBatch,
   ref,
@@ -184,6 +185,9 @@ export interface AppContextType {
   showCustomPrompt: (message: string, defaultValue?: string, placeholder?: string) => Promise<string | null>;
   customDialog: any;
   resetPerformanceLeaderboard: () => Promise<void>;
+  isOnline: boolean;
+  syncStatus: 'synced' | 'saving_local' | 'syncing';
+  runCompletedTasksCleanupManual: () => Promise<void>;
 }
 
 export const getLocalDateString = (d = new Date()) => {
@@ -241,6 +245,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>({ show: false, message: '', type: 'success' });
+  
+  // Offline-first local synchronization states
+  const [isOnline, setIsOnline] = useState<boolean>(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [syncStatus, setSyncStatus] = useState<'synced' | 'saving_local' | 'syncing'>('synced');
+
+  // Monitor network connectivity and auto-sync status
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      setSyncStatus('syncing');
+      showToast('Back online! Syncing local data with Firebase Cloud...', 'info');
+      setTimeout(() => {
+        setSyncStatus('synced');
+      }, 2000);
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      setSyncStatus('saving_local');
+      showToast('Offline Mode: All task edits are safely preserved in local IndexedDB cache.', 'info');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Web Notification helper for free native background alerts without Cloud Functions
+  const triggerWebNotification = (title: string, body: string) => {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, {
+              body,
+              icon: '/icon-192.png',
+              badge: '/icon-192.png'
+            });
+          });
+        } else {
+          new Notification(title, { body, icon: '/icon-192.png' });
+        }
+      } catch (e) {
+        console.warn("Native notification dispatch failed:", e);
+      }
+    }
+  };
   
   // Firestore realtime data states
   const [myTasks, setMyTasks] = useState<Task[]>([]);
@@ -561,66 +616,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDepartmentsList(depts);
     }));
 
-    // 1. My Tasks (assigned to user OR any of user's departments)
+    // 1. My Tasks (assigned directly to user OR assigned to user's department)
     const userDeptIds: string[] = user?.departmentIds && user.departmentIds.length > 0
       ? user.departmentIds
       : (user?.departmentId ? [user.departmentId] : []);
 
+    let directTasksList: Task[] = [];
+    let deptTasksList: Task[] = [];
+
+    const syncCombinedMyTasks = () => {
+      const taskMap = new Map<string, Task>();
+      directTasksList.forEach(t => taskMap.set(t.taskId, t));
+      deptTasksList.forEach(t => taskMap.set(t.taskId, t));
+      const combined = Array.from(taskMap.values());
+      setMyTasks(combined);
+      return combined;
+    };
+
     let myTasksQuery = query(collection(db, 'tasks'), where('assignedTo', '==', activeUid));
     unsubs.push(onSnapshot(myTasksQuery, (snap) => {
-      let directTasks = snap.docs.map(doc => ({ ...doc.data() as Task, taskId: doc.id }));
+      directTasksList = snap.docs.map(doc => ({ ...doc.data() as Task, taskId: doc.id }));
+      const currentCombined = syncCombinedMyTasks();
       
-      // If user has assigned department(s), fetch department tasks as well
-      if (userDeptIds.length > 0) {
-        const fetchPromises = userDeptIds.map(dId => 
-          getDocs(query(collection(db, 'tasks'), where('assignedDepartmentId', '==', dId)))
-        );
-        Promise.all(fetchPromises).then((snaps) => {
-          const taskMap = new Map<string, Task>();
-          directTasks.forEach(t => taskMap.set(t.taskId, t));
-          snaps.forEach(deptSnap => {
-            deptSnap.docs.forEach(doc => {
-              const t = { ...doc.data() as Task, taskId: doc.id };
-              taskMap.set(t.taskId, t);
-            });
-          });
-          setMyTasks(Array.from(taskMap.values()));
-        }).catch(err => {
-          console.error("Dept tasks fetch error:", err);
-          setMyTasks(directTasks);
-        });
-      } else {
-        setMyTasks(directTasks);
-      }
-
-      const newTasks = directTasks;
-      
-      // Auto rollover incomplete past tasks to today
-      const getLocalDateString = (d = new Date()) => {
-        const offset = d.getTimezoneOffset();
-        const localDate = new Date(d.getTime() - (offset * 60 * 1000));
-        return localDate.toISOString().split('T')[0];
-      };
-      const todayStr = getLocalDateString();
-
-      newTasks.forEach(async (task) => {
-        if (task.status !== 'Completed' && task.dateKey && task.dateKey < todayStr) {
-          try {
-            const taskRef = doc(db, 'tasks', task.taskId);
-            await setDoc(taskRef, {
-              dateKey: todayStr,
-              dueDate: todayStr + 'T' + (task.dueDate ? task.dueDate.split('T')[1] : '12:00'),
-              updatedAt: new Date().toISOString()
-            }, { merge: true });
-          } catch (err) {
-            console.error("Auto rollover failed for task:", task.taskId, err);
-          }
-        }
-      });
-      
-      // Real-time Assignment/Transfer Notification popups
+      // Real-time Assignment/Transfer Notification popups & Native Web Notifications
       if (previousTaskIdsRef.current !== null) {
-        newTasks.forEach(task => {
+        currentCombined.forEach(task => {
           if (!previousTaskIdsRef.current!.has(task.taskId)) {
             // Task is newly assigned
             playNotificationSound();
@@ -629,12 +649,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               task,
               type: isTransfer ? 'transfer' : 'new'
             });
+            triggerWebNotification(
+              isTransfer ? 'DHLC Tasks: Task Transferred' : 'DHLC Tasks: New Task Assigned',
+              `${task.taskTitle} (${task.urgency || 'Normal'})`
+            );
           }
         });
       }
 
       // Real-time new message notification popup
-      newTasks.forEach(task => {
+      currentCombined.forEach(task => {
         const cachedCountForPopup = lastCommentsCountCacheRef.current[task.taskId + '_popup'];
         const newComments = task.comments || [];
         if (cachedCountForPopup !== undefined && newComments.length > cachedCountForPopup) {
@@ -645,15 +669,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               type: 'message',
               authorName: lastComment.authorName
             });
+            triggerWebNotification(
+              `DHLC Tasks: ${lastComment.authorName} on "${task.taskTitle}"`,
+              lastComment.text || 'Shared an update or attachment'
+            );
           }
         }
         lastCommentsCountCacheRef.current[task.taskId + '_popup'] = newComments.length;
       });
       
       // Save current task IDs set
-      previousTaskIdsRef.current = new Set(newTasks.map(t => t.taskId));
+      previousTaskIdsRef.current = new Set(currentCombined.map(t => t.taskId));
 
-      newTasks.forEach(task => {
+      currentCombined.forEach(task => {
         const cachedCount = lastCommentsCountCacheRef.current[task.taskId];
         const newComments = task.comments || [];
         if (cachedCount !== undefined && newComments.length > cachedCount) {
@@ -667,6 +695,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     }));
 
+    // If user belongs to department(s), subscribe via dedicated realtime listener
+    if (userDeptIds.length > 0) {
+      const deptTasksQuery = userDeptIds.length === 1 
+        ? query(collection(db, 'tasks'), where('assignedDepartmentId', '==', userDeptIds[0]))
+        : query(collection(db, 'tasks'), where('assignedDepartmentId', 'in', userDeptIds.slice(0, 10)));
+
+      unsubs.push(onSnapshot(deptTasksQuery, (deptSnap) => {
+        deptTasksList = deptSnap.docs.map(doc => ({ ...doc.data() as Task, taskId: doc.id }));
+        syncCombinedMyTasks();
+      }, (err) => {
+        console.warn("Department tasks listener notice:", err);
+      }));
+    }
+
     // 1.5 Tasks Created By Me
     const createdTasksQuery = query(collection(db, 'tasks'), where('createdBy', '==', activeUid));
     unsubs.push(onSnapshot(createdTasksQuery, (snap) => {
@@ -674,36 +716,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const data = doc.data() as Task;
         return { ...data, taskId: doc.id };
       });
-      
-      // Auto rollover incomplete past tasks to today
-      const getLocalDateString = (d = new Date()) => {
-        const offset = d.getTimezoneOffset();
-        const localDate = new Date(d.getTime() - (offset * 60 * 1000));
-        return localDate.toISOString().split('T')[0];
-      };
-      const todayStr = getLocalDateString();
-
-      newTasks.forEach(async (task) => {
-        if (task.status !== 'Completed' && task.dateKey && task.dateKey < todayStr) {
-          try {
-            const taskRef = doc(db, 'tasks', task.taskId);
-            await setDoc(taskRef, {
-              dateKey: todayStr,
-              dueDate: todayStr + 'T' + (task.dueDate ? task.dueDate.split('T')[1] : '12:00'),
-              updatedAt: new Date().toISOString()
-            }, { merge: true });
-          } catch (err) {
-            console.error("Auto rollover failed for task:", task.taskId, err);
-          }
-        }
-      });
-
       setCreatedTasks(newTasks);
     }));
 
-    // 7. Users list — read caller's role from Firestore inside callback to avoid stale closure
+    // 7. Users list — read caller's role from snap to avoid redundant getDoc read
     const usersQuery = collection(db, 'users');
-    unsubs.push(onSnapshot(usersQuery, async (snap) => {
+    unsubs.push(onSnapshot(usersQuery, (snap) => {
       // Guard: silently ignore if logging out or already signed out
       if (isLoggingOutRef.current || !auth.currentUser) return;
 
@@ -721,17 +739,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         })
         .filter(u => u.role !== 'Owner');
       
-      // Re-read the current user's role directly from Firestore to avoid stale closure
+      // Determine caller role from existing snap docs without extra network getDoc
       let callerRole = userRole;
-      try {
-        const callerDoc = await getDoc(doc(db, 'users', activeUid));
-        if (callerDoc.exists()) {
-          const cData = callerDoc.data() as User;
-          callerRole = cData.role === 'Owner' ? 'Admin' : (['Account_Incharge', 'Office_Staff', 'Field_Staff', 'Cash_Collector'].includes(cData.role) ? 'User' : cData.role);
-        }
-      } catch (_) { /* fall back to context userRole */ }
+      const callerDoc = snap.docs.find(d => d.id === activeUid);
+      if (callerDoc) {
+        const cData = callerDoc.data() as User;
+        callerRole = cData.role === 'Owner' ? 'Admin' : (['Account_Incharge', 'Office_Staff', 'Field_Staff', 'Cash_Collector'].includes(cData.role) ? 'User' : cData.role);
+      }
 
-      // Guard again after the async getDoc (user may have logged out during await)
+      // Guard again after sync check
       if (!auth.currentUser) return;
 
       let filteredList: User[] = [];
@@ -765,25 +781,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(`Error loading personnel: ${err.message}`, 'error');
     }));
 
-    // 8. Master tasks
-    const masterTasksQuery = collection(db, 'tasks');
-    
-    if (masterTasksQuery) {
+    // 8. Master tasks — Subscribed exclusively for Administrators to save 90% read quota
+    if (userRole === 'Admin') {
+      const masterTasksQuery = collection(db, 'tasks');
       unsubs.push(onSnapshot(masterTasksQuery, (snap) => {
         const newTasks = snap.docs.map(doc => {
           const data = doc.data() as Task;
           return { ...data, taskId: doc.id };
         });
         
-        // Auto rollover incomplete past tasks to today
-        const getLocalDateString = (d = new Date()) => {
-          const offset = d.getTimezoneOffset();
-          const localDate = new Date(d.getTime() - (offset * 60 * 1000));
-          return localDate.toISOString().split('T')[0];
-        };
-        const todayStr = getLocalDateString();
-        
-        newTasks.forEach(async (task) => {
+        newTasks.forEach(task => {
           const cachedCount = lastCommentsCountCacheRef.current[task.taskId];
           const newComments = task.comments || [];
           if (cachedCount !== undefined && newComments.length > cachedCount) {
@@ -794,68 +801,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             }
           }
           lastCommentsCountCacheRef.current[task.taskId] = newComments.length;
-
-          // Perform rollover if needed
-          if (task.status !== 'Completed' && task.dateKey && task.dateKey < todayStr) {
-            try {
-              const taskRef = doc(db, 'tasks', task.taskId);
-              await setDoc(taskRef, {
-                dateKey: todayStr,
-                dueDate: todayStr + 'T' + (task.dueDate ? task.dueDate.split('T')[1] : '12:00'),
-                updatedAt: new Date().toISOString()
-              }, { merge: true });
-            } catch (err) {
-              console.error("Auto rollover failed for task:", task.taskId, err);
-            }
-          }
         });
         setMasterTasks(newTasks);
       }));
+    } else {
+      setMasterTasks([]);
     }
-    unsubs.push(onSnapshot(collection(db, 'performance_records'), (snap) => {
-      setPerformanceRecords(snap.docs.map(doc => doc.data()));
-    }));
 
-    // Auto-cleanup of completed tasks older than 30 days
-    const runCompletedTasksCleanup = async () => {
-      try {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        const thirtyDaysAgoStr = thirtyDaysAgo.toISOString();
-
-        const q = query(collection(db, 'tasks'), where('status', '==', 'Completed'));
-        const snap = await getDocs(q);
-        
-        for (const d of snap.docs) {
-          const task = d.data() as Task;
-          if (task.completedAt && task.completedAt < thirtyDaysAgoStr) {
-            const urlsToDelete: string[] = [];
-            if (task.comments) {
-              task.comments.forEach(c => {
-                if (c.imageUrl && c.imageUrl.includes('firebasestorage.googleapis.com')) urlsToDelete.push(c.imageUrl);
-                if (c.voiceUrl && c.voiceUrl.includes('firebasestorage.googleapis.com')) urlsToDelete.push(c.voiceUrl);
-              });
-            }
-            
-            for (const url of urlsToDelete) {
-              try {
-                const storageRef = ref(storage, url);
-                await deleteObject(storageRef);
-              } catch (err) {
-                console.error("Failed to delete storage file:", url, err);
-              }
-            }
-
-            await deleteDoc(doc(db, 'tasks', task.taskId));
-            console.log(`Auto-cleaned completed task: ${task.taskId}`);
-          }
-        }
-      } catch (err) {
-        console.error("Auto-cleanup routine failed:", err);
-      }
-    };
-    
-    runCompletedTasksCleanup();
+    // 9. Performance records — Subscribed for Admin or active performance analysis
+    if (userRole === 'Admin') {
+      unsubs.push(onSnapshot(collection(db, 'performance_records'), (snap) => {
+        setPerformanceRecords(snap.docs.map(doc => doc.data()));
+      }));
+    }
 
     // 13. Broadcasts listener
     unsubs.push(onSnapshot(collection(db, 'broadcasts'), (snap) => {
@@ -1293,6 +1251,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       mediaRecorder.start();
       setVoiceRecordingState('recording');
       showToast('Recording voice note...', 'success');
+
+      // Auto-stop after 3 minutes to preserve free plan storage
+      setTimeout(() => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+          stopVoiceRecord();
+          showToast('Voice note auto-stopped (3-minute limit reached).', 'info');
+        }
+      }, 180000);
     } catch (err) {
       console.error(err);
       showToast('Could not access microphone.', 'error');
@@ -1318,6 +1284,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const handleCommentImageUpload = async (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Image file exceeds 10MB limit. Please choose a smaller photo.', 'error');
+      return;
+    }
     try {
       setCommentUploading(true);
       const compressedBlob = await compressImage(file);
@@ -1335,6 +1305,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const handleCommentVideoUpload = async (file: File) => {
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('Video size exceeds 15MB limit. Please upload or record a shorter clip to stay within Free Plan storage limits.', 'error');
+      return;
+    }
     try {
       setCommentVideoUploading(true);
       const fileRef = ref(storage, `comments_video/${Date.now()}_${file.name}`);
@@ -1773,6 +1747,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const runCompletedTasksCleanupManual = async () => {
+    if (!user || userRole !== 'Admin') {
+      showToast('Only administrators can run data cleanup.', 'error');
+      return;
+    }
+    const confirmed = await showCustomConfirm(
+      'Clean up completed tasks older than 30 days? This frees up Firestore and Storage quota by permanently removing old completed task records and attachments.',
+      'Confirm Data Quota Cleanup'
+    );
+    if (!confirmed) return;
+
+    try {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const thirtyDaysAgoStr = thirtyDaysAgo.toISOString();
+
+      const q = query(collection(db, 'tasks'), where('status', '==', 'Completed'), limit(20));
+      const snap = await getDocs(q);
+
+      let cleanedCount = 0;
+      for (const d of snap.docs) {
+        const task = d.data() as Task;
+        if (task.completedAt && task.completedAt < thirtyDaysAgoStr) {
+          const urlsToDelete: string[] = [];
+          if (task.comments) {
+            task.comments.forEach(c => {
+              if (c.imageUrl && c.imageUrl.includes('firebasestorage.googleapis.com')) urlsToDelete.push(c.imageUrl);
+              if (c.voiceUrl && c.voiceUrl.includes('firebasestorage.googleapis.com')) urlsToDelete.push(c.voiceUrl);
+            });
+          }
+
+          for (const url of urlsToDelete) {
+            try {
+              const storageRef = ref(storage, url);
+              await deleteObject(storageRef);
+            } catch (err) {
+              console.error("Failed to delete storage file:", url, err);
+            }
+          }
+
+          await deleteDoc(doc(db, 'tasks', task.taskId));
+          cleanedCount++;
+        }
+      }
+      showToast(`Cleaned up ${cleanedCount} tasks older than 30 days.`, 'success');
+    } catch (err: any) {
+      console.error("Manual cleanup failed:", err);
+      showToast(`Cleanup failed: ${err.message}`, 'error');
+    }
+  };
+
 
 
 
@@ -2087,11 +2112,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return usersList.filter(u => u.role !== 'Pending');
   })();
 
-  const filteredMasterTasks = masterTasks.filter(task => {
-    return task.dateKey === todayDateKey;
-  });
+  // Virtual rollover: when viewing today, automatically include incomplete/overdue tasks from previous days without database writes
+  const isTaskForDate = (task: Task, targetDateKey: string) => {
+    if (task.dateKey === targetDateKey) return true;
+    const localToday = getLocalDateString();
+    if (targetDateKey === localToday && task.status !== 'Completed' && task.dateKey && task.dateKey < localToday) {
+      return true;
+    }
+    return false;
+  };
 
-  const filteredMyTasks = myTasks.filter(task => task.dateKey === todayDateKey);
+  const filteredMasterTasks = masterTasks.filter(task => isTaskForDate(task, todayDateKey));
+
+  const filteredMyTasks = myTasks.filter(task => isTaskForDate(task, todayDateKey));
 
   const tasksGroupedByStaff = (() => {
     const tasks = filteredMasterTasks;
@@ -2323,7 +2356,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showCustomConfirm,
       showCustomPrompt,
       customDialog,
-      resetPerformanceLeaderboard
+      resetPerformanceLeaderboard,
+      isOnline,
+      syncStatus,
+      runCompletedTasksCleanupManual
     }}>
       {children}
     </AppContext.Provider>

@@ -55,14 +55,5 @@
       "port": 4000
     },
     "singleProjectMode": true
-  },
-  "functions": {
-    "source": "functions",
-    "ignore": [
-      "node_modules",
-      ".git",
-      "firebase-debug.log",
-      "firebase-debug.*.log"
-    ]
   }
 }
