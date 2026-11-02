@@ -36,6 +36,7 @@ import {
   Department
 } from '../types';
 import { compressImage } from '../utils/image';
+import { syncEngine, bulkPutLocalTasks } from '../services/sync';
 
 export interface ToastState {
   show: boolean;
@@ -187,6 +188,11 @@ export interface AppContextType {
   resetPerformanceLeaderboard: () => Promise<void>;
   isOnline: boolean;
   syncStatus: 'synced' | 'saving_local' | 'syncing';
+  pendingOutboxCount: number;
+  triggerDeltaSync: () => Promise<void>;
+  toggleChecklistItem: (task: Task, itemId: string) => Promise<void>;
+  updateTaskFollowUp: (task: Task, newDateStr: string) => Promise<void>;
+  executeAdminTaskAction: (task: Task, actionType: 'cancel' | 'postpone' | 'suspend', date: string, reason: string) => Promise<void>;
   runCompletedTasksCleanupManual: () => Promise<void>;
 }
 
@@ -249,28 +255,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Offline-first local synchronization states
   const [isOnline, setIsOnline] = useState<boolean>(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [syncStatus, setSyncStatus] = useState<'synced' | 'saving_local' | 'syncing'>('synced');
+  const [pendingOutboxCount, setPendingOutboxCount] = useState<number>(0);
 
-  // Monitor network connectivity and auto-sync status
+  // Subscribe to Delta Sync & Outbox Engine
   useEffect(() => {
+    const unsub = syncEngine.subscribe(event => {
+      setPendingOutboxCount(event.pendingCount);
+      if (event.state === 'offline') {
+        setIsOnline(false);
+        setSyncStatus('saving_local');
+      } else {
+        setIsOnline(true);
+        setSyncStatus(event.state === 'saving_local' ? 'saving_local' : (event.state === 'syncing' ? 'syncing' : 'synced'));
+      }
+    });
+
     const handleOnline = () => {
       setIsOnline(true);
-      setSyncStatus('syncing');
-      showToast('Back online! Syncing local data with Firebase Cloud...', 'info');
-      setTimeout(() => {
-        setSyncStatus('synced');
-      }, 2000);
+      showToast('Back online! Syncing outbox queue & pulling deltas...', 'info');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      setSyncStatus('saving_local');
-      showToast('Offline Mode: All task edits are safely preserved in local IndexedDB cache.', 'info');
+      showToast('Offline Mode: Edits are preserved in IndexedDB outbox queue.', 'info');
     };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      unsub();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
@@ -609,7 +623,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const activeUid = impersonatedUserUid || user.uid;
     const unsubs: (() => void)[] = [];
 
-    // 0. Departments listener
+    const userDeptIds: string[] = user?.departmentIds && user.departmentIds.length > 0
+      ? user.departmentIds
+      : (user?.departmentId ? [user.departmentId] : []);
+
+    // 0. Instant 0ms Cold-Start Hydration from local IndexedDB
+    syncEngine.getLocalTasks(activeUid, userRole, userDeptIds).then(cachedTasks => {
+      if (cachedTasks && cachedTasks.length > 0) {
+        if (userRole === 'Admin') setMasterTasks(cachedTasks);
+        setMyTasks(cachedTasks.filter(t => t.assignedTo === activeUid || (t.assignedDepartmentId && userDeptIds.includes(t.assignedDepartmentId))));
+      }
+    }).catch(err => console.warn('[IndexedDB] Local hydration notice:', err));
+
+    // Background Delta Sync & Outbox flush
+    if (typeof navigator !== 'undefined' && navigator.onLine) {
+      syncEngine.sync({ uid: activeUid, role: userRole, deptIds: userDeptIds }).then(async res => {
+        if (res.deltasUpdated > 0 || res.outboxProcessed > 0) {
+          const fresh = await syncEngine.getLocalTasks(activeUid, userRole, userDeptIds);
+          if (userRole === 'Admin') setMasterTasks(fresh);
+          setMyTasks(fresh.filter(t => t.assignedTo === activeUid || (t.assignedDepartmentId && userDeptIds.includes(t.assignedDepartmentId))));
+        }
+      }).catch(err => console.warn('[SyncEngine] Background sync notice:', err));
+    }
+
+    // 0.5 Departments listener
     unsubs.push(onSnapshot(collection(db, 'departments'), (snap) => {
       if (isLoggingOutRef.current || !auth.currentUser) return;
       const depts = snap.docs.map(d => ({ departmentId: d.id, ...d.data() }) as Department);
@@ -617,10 +654,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
 
     // 1. My Tasks (assigned directly to user OR assigned to user's department)
-    const userDeptIds: string[] = user?.departmentIds && user.departmentIds.length > 0
-      ? user.departmentIds
-      : (user?.departmentId ? [user.departmentId] : []);
-
     let directTasksList: Task[] = [];
     let deptTasksList: Task[] = [];
 
@@ -630,6 +663,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deptTasksList.forEach(t => taskMap.set(t.taskId, t));
       const combined = Array.from(taskMap.values());
       setMyTasks(combined);
+      bulkPutLocalTasks(combined).catch(() => {});
       return combined;
     };
 
@@ -789,6 +823,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const data = doc.data() as Task;
           return { ...data, taskId: doc.id };
         });
+        bulkPutLocalTasks(newTasks).catch(() => {});
         
         newTasks.forEach(task => {
           const cachedCount = lastCommentsCountCacheRef.current[task.taskId];
@@ -1070,7 +1105,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lastReminderAlertedAt: new Date().toISOString()
       };
 
-      await setDoc(doc(db, 'tasks', taskId), newTask);
+      // Optimistic UI update & outbox mutation
+      if (userRole === 'Admin') setMasterTasks(prev => [newTask, ...prev]);
+      if (newTask.assignedTo === user.uid || (newTask.assignedDepartmentId && user.departmentIds?.includes(newTask.assignedDepartmentId))) {
+        setMyTasks(prev => [newTask, ...prev]);
+      }
+      setCreatedTasks(prev => [newTask, ...prev]);
+
+      await syncEngine.mutate('CREATE_TASK', newTask);
       showToast('Task created successfully', 'success');
       setShowCreateTaskModal(false);
       
@@ -1329,7 +1371,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!currentDetailTask) return;
     if (!newCommentText && !newCommentVoiceUrl && !newCommentImageUrl && !newCommentVideoUrl) return;
     try {
-      const taskRef = doc(db, 'tasks', currentDetailTask.taskId);
       const comments = currentDetailTask.comments || [];
       const newComment = {
         commentId: 'c_' + Math.random().toString(36).substr(2, 9),
@@ -1343,7 +1384,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createdAt: new Date().toISOString()
       };
       comments.push(newComment);
-      await setDoc(taskRef, { comments }, { merge: true });
+      const nowIso = new Date().toISOString();
+      const updatedTask = { ...currentDetailTask, comments, updatedAt: nowIso };
+
+      setMyTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      setMasterTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      if (activeDetailTask && activeDetailTask.taskId === updatedTask.taskId) {
+        setActiveDetailTask(updatedTask);
+      }
+
+      await syncEngine.mutate('ADD_COMMENT', currentDetailTask, { comment: newComment, updatedAt: nowIso });
       
       setNewCommentText('');
       setNewCommentVoiceUrl('');
@@ -1361,9 +1411,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const targetTask = explicitTask || currentDetailTask;
     if (!targetTask || !newAssigneeId) return;
     try {
-      const taskRef = doc(db, 'tasks', targetTask.taskId);
       const assignee = usersList.find(u => u.uid === newAssigneeId);
-      
       let assigneeName = 'Admin';
       if (assignee) {
         assigneeName = assignee.name;
@@ -1402,15 +1450,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       const auditTrail = [...(targetTask.auditTrail || []), auditLog];
 
-      await setDoc(taskRef, {
+      const payload = {
         assignedTo: newAssigneeId,
         assignedToName: assigneeName,
         transferHistory: transferLogs,
         comments,
         auditTrail,
         updatedAt: nowIso
-      }, { merge: true });
+      };
 
+      const updatedTask = { ...targetTask, ...payload };
+      setMyTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      setMasterTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+
+      await syncEngine.mutate('TRANSFER_TASK', targetTask, payload);
       showToast(`Task transferred to ${assigneeName}`, 'success');
     } catch (err) {
       console.error(err);
@@ -1420,9 +1473,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateTaskStatus = async (task: Task, statusVal: string) => {
     try {
-      const taskRef = doc(db, 'tasks', task.taskId);
-      const completedAt = statusVal === 'Completed' ? new Date().toISOString() : null;
-      await setDoc(taskRef, { status: statusVal, completedAt, updatedAt: new Date().toISOString() }, { merge: true });
+      const nowIso = new Date().toISOString();
+      const completedAt = statusVal === 'Completed' ? nowIso : null;
+      const payload = { status: statusVal as any, completedAt, updatedAt: nowIso };
+
+      const updated = { ...task, ...payload };
+      setMyTasks(prev => prev.map(t => t.taskId === task.taskId ? updated : t));
+      setMasterTasks(prev => prev.map(t => t.taskId === task.taskId ? updated : t));
+
+      await syncEngine.mutate('UPDATE_STATUS', task, payload);
       showToast(`Task status updated to ${taskStatusName(statusVal)}`, 'success');
       if (statusVal === 'Completed') {
         recordTaskCompletionPerformance(task);
@@ -1569,19 +1628,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteTask = async (taskId: string) => {
-    console.log("[deleteTask] Started for taskId:", taskId);
     const confirmed = await showCustomConfirm('Are you sure you want to delete this task? This action cannot be undone.');
-    console.log("[deleteTask] Dialog confirmation result:", confirmed);
-    if (!confirmed) {
-      console.log("[deleteTask] User cancelled deletion");
-      return;
-    }
+    if (!confirmed) return;
+
     try {
-      console.log("[deleteTask] Executing deleteDoc in Firestore...");
-      await deleteDoc(doc(db, 'tasks', taskId));
-      console.log("[deleteTask] deleteDoc success");
-      showToast('Task deleted successfully', 'success');
+      const target = masterTasks.find(t => t.taskId === taskId) || myTasks.find(t => t.taskId === taskId) || ({ taskId } as Task);
+      
+      // Optimistic removal from React state
+      setMyTasks(prev => prev.filter(t => t.taskId !== taskId));
+      setMasterTasks(prev => prev.filter(t => t.taskId !== taskId));
+      setCreatedTasks(prev => prev.filter(t => t.taskId !== taskId));
       setShowTaskDetailsModal(false);
+
+      // Soft-delete tombstone mutation so delta sync correctly propagates deletion across clients
+      await syncEngine.mutate('SOFT_DELETE_TASK', target, {
+        _deleted: true,
+        deletedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        status: 'Cancelled'
+      });
+
+      showToast('Task deleted successfully', 'success');
     } catch (err: any) {
       console.error("[deleteTask] Error deleting task document:", err);
       showToast(`Failed to delete task: ${err.message || err}`, 'error');
@@ -1796,6 +1863,139 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       console.error("Manual cleanup failed:", err);
       showToast(`Cleanup failed: ${err.message}`, 'error');
     }
+  };
+
+  const toggleChecklistItem = async (task: Task, itemId: string) => {
+    if (!task.checklist) return;
+    const updatedList = task.checklist.map(c => 
+      c.itemId === itemId ? { ...c, completed: !c.completed } : c
+    );
+    const nowIso = new Date().toISOString();
+    const payload = { checklist: updatedList, updatedAt: nowIso };
+
+    const updatedTask = { ...task, ...payload };
+    setMyTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+    setMasterTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+    if (activeDetailTask && activeDetailTask.taskId === task.taskId) {
+      setActiveDetailTask(updatedTask);
+    }
+
+    await syncEngine.mutate('UPDATE_CHECKLIST', task, payload);
+  };
+
+  const updateTaskFollowUp = async (task: Task, newDateStr: string) => {
+    if (!newDateStr) return;
+    try {
+      const nowIso = new Date().toISOString();
+      const auditLog = {
+        logId: 'log_' + Math.random().toString(36).substr(2, 9),
+        timestamp: nowIso,
+        actorId: user?.uid || 'system',
+        actorName: user?.displayName || user?.name || 'System',
+        action: 'Task Follow-Up Date Modified',
+        details: `Follow-up date changed from ${task.dateKey || 'Not set'} to ${newDateStr}`
+      };
+      const auditTrail = [...(task.auditTrail || []), auditLog];
+      const payload = {
+        dateKey: newDateStr,
+        dueDate: newDateStr + 'T' + (task.dueDate ? task.dueDate.split('T')[1] : '12:00'),
+        auditTrail,
+        updatedAt: nowIso
+      };
+
+      const updatedTask = { ...task, ...payload };
+      setMyTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+      setMasterTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+
+      await syncEngine.mutate('UPDATE_FOLLOWUP', task, payload);
+      showToast('Task follow-up date updated', 'success');
+    } catch (err: any) {
+      console.error(err);
+      showToast(`Failed to update follow-up date: ${err.message || err}`, 'error');
+    }
+  };
+
+  const executeAdminTaskAction = async (
+    task: Task,
+    actionType: 'cancel' | 'postpone' | 'suspend',
+    dateStr: string,
+    reason: string
+  ) => {
+    try {
+      const nowIso = new Date().toISOString();
+      const auditLog = {
+        logId: 'log_' + Math.random().toString(36).substr(2, 9),
+        timestamp: nowIso,
+        actorId: user?.uid || 'admin',
+        actorName: user?.name || user?.email || 'Admin',
+        action: `Admin Action: ${actionType.toUpperCase()}`,
+        details: `Action: ${actionType}, Reason: ${reason}`
+      };
+      const newAuditTrail = [...(task.auditTrail || []), auditLog];
+      const newComments = [
+        ...(task.comments || []),
+        {
+          commentId: 'comm_' + Math.random().toString(36).substr(2, 9),
+          authorId: user?.uid || 'admin',
+          authorName: user?.name || user?.email || 'Admin',
+          authorRole: 'Admin',
+          text: `⚠️ [Admin Action: ${actionType.toUpperCase()}] ${reason.trim()}`,
+          createdAt: nowIso
+        }
+      ];
+
+      let payload: any = {
+        actionReason: reason.trim(),
+        updatedAt: nowIso,
+        auditTrail: newAuditTrail,
+        comments: newComments
+      };
+
+      if (actionType === 'cancel') {
+        payload.status = 'Cancelled';
+        payload._deleted = true;
+        payload.deletedAt = nowIso;
+      } else if (actionType === 'postpone') {
+        payload.dueDate = dateStr;
+        payload.dateKey = dateStr.split('T')[0];
+        payload.postponedTill = dateStr;
+      } else if (actionType === 'suspend') {
+        payload.status = 'Suspended';
+        payload.suspendedUntil = dateStr;
+      }
+
+      const updatedTask = { ...task, ...payload };
+
+      if (actionType === 'cancel') {
+        setMyTasks(prev => prev.filter(t => t.taskId !== task.taskId));
+        setMasterTasks(prev => prev.filter(t => t.taskId !== task.taskId));
+        await syncEngine.mutate('SOFT_DELETE_TASK', task, payload);
+        showToast(`Task "${task.taskTitle}" cancelled.`, 'success');
+      } else {
+        setMyTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+        setMasterTasks(prev => prev.map(t => t.taskId === task.taskId ? updatedTask : t));
+        await syncEngine.mutate('ADMIN_TASK_ACTION', task, payload);
+        showToast(`Task ${actionType} action saved successfully.`, 'success');
+      }
+    } catch (err: any) {
+      console.error(err);
+      showToast(`Action failed: ${err.message || err}`, 'error');
+    }
+  };
+
+  const triggerDeltaSync = async () => {
+    if (!user) return;
+    const activeUid = impersonatedUserUid || user.uid;
+    const userDeptIds: string[] = user?.departmentIds && user.departmentIds.length > 0
+      ? user.departmentIds
+      : (user?.departmentId ? [user.departmentId] : []);
+
+    showToast('Syncing outbox mutations and pulling cloud deltas...', 'info');
+    const res = await syncEngine.sync({ uid: activeUid, role: userRole, deptIds: userDeptIds });
+    const fresh = await syncEngine.getLocalTasks(activeUid, userRole, userDeptIds);
+    if (userRole === 'Admin') setMasterTasks(fresh);
+    setMyTasks(fresh.filter(t => t.assignedTo === activeUid || (t.assignedDepartmentId && userDeptIds.includes(t.assignedDepartmentId))));
+    showToast(`Sync complete (${res.outboxProcessed} uploaded, ${res.deltasUpdated} updated)`, 'success');
   };
 
 
@@ -2359,6 +2559,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetPerformanceLeaderboard,
       isOnline,
       syncStatus,
+      pendingOutboxCount,
+      triggerDeltaSync,
+      toggleChecklistItem,
+      updateTaskFollowUp,
+      executeAdminTaskAction,
       runCompletedTasksCleanupManual
     }}>
       {children}

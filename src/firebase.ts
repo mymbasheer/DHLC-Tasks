@@ -49,9 +49,12 @@ export {
   query, 
   where, 
   limit,
+  orderBy,
   onSnapshot, 
   writeBatch,
   deleteDoc,
+  updateDoc,
+  arrayUnion,
   runTransaction
 } from 'firebase/firestore';
 

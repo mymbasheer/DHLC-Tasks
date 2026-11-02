@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { db } from '../../firebase';
-import { doc, setDoc } from 'firebase/firestore';
 import { AdminTaskActionModal } from '../modals/AdminTaskActionModal';
 import { Task } from '../../types';
 
@@ -37,10 +35,10 @@ export const MyTasks: React.FC = () => {
     taskStatusName,
     openTaskDetails,
     cycleStatus,
-    showToast,
     assignableUsers,
     departmentsList,
-    transferTask
+    transferTask,
+    updateTaskFollowUp
   } = useApp();
 
   const [activeStatsFilter, setActiveStatsFilter] = useState<'Active' | 'All' | 'Pending' | 'In_Progress' | 'Completed'>('Active');
@@ -96,29 +94,7 @@ export const MyTasks: React.FC = () => {
 
   const handleFollowUp = async (task: any, newDateStr: string) => {
     if (!newDateStr) return;
-    try {
-      const taskRef = doc(db, 'tasks', task.taskId);
-      const nowIso = new Date().toISOString();
-      const auditLog = {
-        logId: 'log_' + Math.random().toString(36).substr(2, 9),
-        timestamp: nowIso,
-        actorId: user?.uid || 'system',
-        actorName: user?.displayName || user?.name || 'System',
-        action: 'Task Follow-Up Date Modified',
-        details: `Follow-up date changed from ${task.dateKey || 'Not set'} to ${newDateStr}`
-      };
-      const auditTrail = [...(task.auditTrail || []), auditLog];
-      await setDoc(taskRef, {
-        dateKey: newDateStr,
-        dueDate: newDateStr + 'T' + (task.dueDate ? task.dueDate.split('T')[1] : '12:00'),
-        auditTrail,
-        updatedAt: nowIso
-      }, { merge: true });
-      showToast('Task follow-up date updated', 'success');
-    } catch (err) {
-      console.error(err);
-      showToast('Failed to update follow-up date', 'error');
-    }
+    await updateTaskFollowUp(task, newDateStr);
   };
 
   const renderTaskCard = (task: any) => {

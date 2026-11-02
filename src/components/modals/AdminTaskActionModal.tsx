@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Task } from '../../types';
-import { db } from '../../firebase';
-import { doc, setDoc } from 'firebase/firestore';
 
 interface AdminTaskActionModalProps {
   task: Task | null;
@@ -10,7 +8,7 @@ interface AdminTaskActionModalProps {
 }
 
 export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task, onClose }) => {
-  const { user, showToast } = useApp();
+  const { showToast, executeAdminTaskAction } = useApp();
   const [actionType, setActionType] = useState<'cancel' | 'postpone' | 'suspend'>('postpone');
   const [postponeDate, setPostponeDate] = useState<string>(
     task?.dueDate ? task.dueDate.slice(0, 16) : new Date(Date.now() + 86400000).toISOString().slice(0, 16)
@@ -32,63 +30,8 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
 
     try {
       setSubmitting(true);
-      const taskRef = doc(db, 'tasks', task.taskId);
-      const nowIso = new Date().toISOString();
-      const auditLog = {
-        logId: 'log_' + Math.random().toString(36).substr(2, 9),
-        timestamp: nowIso,
-        actorId: user?.uid || 'admin',
-        actorName: user?.name || user?.email || 'Admin',
-        action: actionType === 'cancel' ? 'Task Cancelled / Deleted' : actionType === 'postpone' ? 'Task Postponed' : 'Task Suspended',
-        details: commentText.trim()
-      };
-
-      const newAuditTrail = [...(task.auditTrail || []), auditLog];
-      const newComments = [
-        ...(task.comments || []),
-        {
-          commentId: 'comm_' + Math.random().toString(36).substr(2, 9),
-          authorId: user?.uid || 'admin',
-          authorName: user?.name || user?.email || 'Admin',
-          authorRole: 'Admin',
-          text: `⚠️ [Admin Action: ${actionType.toUpperCase()}] ${commentText.trim()}`,
-          createdAt: nowIso
-        }
-      ];
-
-      if (actionType === 'cancel') {
-        await setDoc(taskRef, {
-          status: 'Cancelled',
-          actionReason: commentText.trim(),
-          updatedAt: nowIso,
-          auditTrail: newAuditTrail,
-          comments: newComments
-        }, { merge: true });
-        showToast(`Task "${task.taskTitle}" has been cancelled/deleted with comments.`, 'success');
-      } else if (actionType === 'postpone') {
-        const newDateKey = postponeDate.split('T')[0];
-        await setDoc(taskRef, {
-          dueDate: postponeDate,
-          dateKey: newDateKey,
-          postponedTill: postponeDate,
-          actionReason: commentText.trim(),
-          updatedAt: nowIso,
-          auditTrail: newAuditTrail,
-          comments: newComments
-        }, { merge: true });
-        showToast(`Task postponed until ${new Date(postponeDate).toLocaleString()}`, 'success');
-      } else if (actionType === 'suspend') {
-        await setDoc(taskRef, {
-          status: 'Suspended',
-          suspendedUntil: suspendUntilDate,
-          actionReason: commentText.trim(),
-          updatedAt: nowIso,
-          auditTrail: newAuditTrail,
-          comments: newComments
-        }, { merge: true });
-        showToast(`Task suspended until ${new Date(suspendUntilDate).toLocaleString()}`, 'success');
-      }
-
+      const targetDate = actionType === 'postpone' ? postponeDate : suspendUntilDate;
+      await executeAdminTaskAction(task, actionType, targetDate, commentText);
       onClose();
     } catch (err: any) {
       console.error(err);

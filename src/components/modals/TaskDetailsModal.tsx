@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { db, storage } from '../../firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { storage } from '../../firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { compressImage } from '../../utils/image';
 
@@ -37,6 +36,7 @@ export const TaskDetailsModal: React.FC = () => {
     addComment,
     startEditTask,
     deleteTask,
+    toggleChecklistItem,
     isTaskEditMode,
     setIsTaskEditMode,
     editTaskForm,
@@ -496,19 +496,7 @@ export const TaskDetailsModal: React.FC = () => {
                             <input
                               type="checkbox"
                               checked={item.completed}
-                              onChange={async () => {
-                                const updatedList = currentDetailTask.checklist!.map(c => 
-                                  c.itemId === item.itemId ? { ...c, completed: !c.completed } : c
-                                );
-                                try {
-                                  await setDoc(doc(db, 'tasks', currentDetailTask.taskId), {
-                                    checklist: updatedList,
-                                    updatedAt: new Date().toISOString()
-                                  }, { merge: true });
-                                } catch (err) {
-                                  console.error('Failed to update checklist item:', err);
-                                }
-                              }}
+                              onChange={() => toggleChecklistItem(currentDetailTask, item.itemId)}
                               className="rounded bg-slate-900 border-slate-800 text-brand-500 h-4 w-4 cursor-pointer"
                             />
                             <span className={item.completed ? 'line-through text-slate-500' : 'text-slate-200'}>
