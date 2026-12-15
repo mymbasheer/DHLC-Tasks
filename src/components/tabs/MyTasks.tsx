@@ -7,10 +7,10 @@ import { Task } from '../../types';
 const TASK_TYPE_ORDER: Record<string, number> = { Urgent: 0, High: 1, Medium: 2, Normal: 3, Regular: 3 };
 
 const TASK_TYPE_CONFIG: Record<string, { flag: string; color: string; bg: string; border: string; pulse?: boolean }> = {
-  Normal:  { flag: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  Medium:  { flag: '🟡', color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-amber-500/20'   },
-  High:    { flag: '🟠', color: 'text-orange-400',  bg: 'bg-orange-500/10',  border: 'border-orange-500/20'  },
-  Urgent:  { flag: '🔴', color: 'text-rose-400',    bg: 'bg-rose-500/10',    border: 'border-rose-500/20', pulse: true },
+  Normal:  { flag: '🟢', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200 dark:border-emerald-500/20' },
+  Medium:  { flag: '🟡', color: 'text-amber-700 dark:text-amber-400',     bg: 'bg-amber-50 dark:bg-amber-500/10',     border: 'border-amber-200 dark:border-amber-500/20'     },
+  High:    { flag: '🟠', color: 'text-orange-700 dark:text-orange-400',   bg: 'bg-orange-50 dark:bg-orange-500/10',   border: 'border-orange-200 dark:border-orange-500/20'   },
+  Urgent:  { flag: '🔴', color: 'text-rose-700 dark:text-rose-400',       bg: 'bg-rose-50 dark:bg-rose-500/10',       border: 'border-rose-200 dark:border-rose-500/20', pulse: true },
 };
 
 const CARD_BORDER: Record<string, string> = {
@@ -162,12 +162,12 @@ export const MyTasks: React.FC = () => {
           <div className="text-[10px] text-slate-400 font-medium flex flex-wrap gap-2 items-center">
             <div>Assigned Date: <span className="text-slate-200 font-bold">{task.dateKey || 'Not Set'}</span></div>
             {isGroupTask && (
-              <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">
+              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 px-2 py-0.5 rounded font-bold">
                 🏢 Group Task
               </span>
             )}
             {task.assignedDepartmentName && (
-              <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-bold">
+              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 px-2 py-0.5 rounded font-bold">
                 🏢 {task.assignedDepartmentName}
               </span>
             )}
@@ -279,10 +279,10 @@ export const MyTasks: React.FC = () => {
             onClick={() => cycleStatus && cycleStatus(task)}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
               task.status === 'Completed'
-                ? 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30'
+                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300 dark:bg-emerald-600/20 dark:text-emerald-400 dark:hover:bg-emerald-600/30 dark:border-emerald-500/30'
                 : task.status === 'In_Progress'
-                ? 'bg-sky-600/20 text-sky-400 hover:bg-sky-600/30 border border-sky-500/30'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                ? 'bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 dark:bg-sky-600/20 dark:text-sky-400 dark:hover:bg-sky-600/30 dark:border-sky-500/30'
+                : 'bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:border-slate-700'
             }`}
           >
             Status: {taskStatusName ? taskStatusName(task.status) : task.status}
@@ -292,7 +292,7 @@ export const MyTasks: React.FC = () => {
             {userRole === 'Admin' && (
               <button
                 onClick={() => setAdminActionTask(task)}
-                className="px-2.5 py-1.5 bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 border border-amber-500/30 rounded-lg font-bold transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 dark:bg-amber-600/20 dark:hover:bg-amber-600/40 dark:text-amber-400 dark:border-amber-500/30 rounded-lg font-bold transition-colors cursor-pointer"
                 title="Postpone, Suspend, or Cancel Task"
               >
                 ⚙️ Admin Control

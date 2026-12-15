@@ -115,7 +115,7 @@ export const Performance: React.FC = () => {
           {userRole === 'Admin' && (
             <button
               onClick={resetPerformanceLeaderboard}
-              className="px-3 py-1.5 bg-rose-900/30 border border-rose-800/40 text-rose-300 hover:bg-rose-900/50 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 dark:border-rose-500/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
             >
               Reset Analytics
             </button>
@@ -177,7 +177,7 @@ export const Performance: React.FC = () => {
             <select
               value={selectedDeptId}
               onChange={(e) => setSelectedDeptId(e.target.value)}
-              className="bg-slate-950 border border-emerald-500/40 rounded-xl p-2 text-emerald-400 font-bold focus:outline-none"
+              className="bg-slate-950 border border-emerald-500/40 rounded-xl p-2 text-emerald-700 dark:text-emerald-400 font-bold focus:outline-none"
             >
               <option value="">All Departments</option>
               {departmentsList.map(d => (
@@ -205,7 +205,7 @@ export const Performance: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[9px] text-slate-500 uppercase block">On-Time Rate</span>
-                  <span className={`text-base font-bold ${dept.onTimeRate >= 80 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  <span className={`text-base font-bold ${dept.onTimeRate >= 80 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                     {dept.onTimeRate}%
                   </span>
                 </div>
@@ -257,7 +257,7 @@ export const Performance: React.FC = () => {
                       {deptNames.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {deptNames.map((d, i) => (
-                            <span key={i} className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-semibold">
+                            <span key={i} className="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-semibold">
                               🏢 {d}
                             </span>
                           ))}
@@ -270,7 +270,7 @@ export const Performance: React.FC = () => {
                     <td className="p-3 text-center font-mono text-slate-300">{item.avgHours > 0 ? `${item.avgHours} hrs` : 'N/A'}</td>
                     <td className="p-3 text-center">
                       <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
-                        item.onTimeRate >= 80 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                        item.onTimeRate >= 80 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20'
                       }`}>
                         {item.onTimeRate}%
                       </span>

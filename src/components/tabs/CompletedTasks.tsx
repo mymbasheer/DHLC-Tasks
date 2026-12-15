@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 
 const TASK_TYPE_CONFIG: Record<string, { flag: string; color: string; bg: string; border: string; pulse?: boolean }> = {
-  Normal: { flag: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20' },
-  Medium: { flag: '🟡', color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20' },
-  High: { flag: '🟠', color: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-orange-400/20' },
-  Urgent: { flag: '🔴', color: 'text-rose-400', bg: 'bg-rose-400/10', border: 'border-rose-400/20', pulse: true }
+  Normal: { flag: '🟢', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-400/10', border: 'border-emerald-200 dark:border-emerald-400/20' },
+  Medium: { flag: '🟡', color: 'text-amber-700 dark:text-amber-400',     bg: 'bg-amber-50 dark:bg-amber-400/10',     border: 'border-amber-200 dark:border-amber-400/20'     },
+  High:   { flag: '🟠', color: 'text-orange-700 dark:text-orange-400',   bg: 'bg-orange-50 dark:bg-orange-400/10',   border: 'border-orange-200 dark:border-orange-400/20'   },
+  Urgent: { flag: '🔴', color: 'text-rose-700 dark:text-rose-400',       bg: 'bg-rose-50 dark:bg-rose-400/10',       border: 'border-rose-200 dark:border-rose-400/20', pulse: true }
 };
 
 export const CompletedTasks: React.FC = () => {
@@ -123,7 +123,7 @@ export const CompletedTasks: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <span>Target:</span>
               {task.assignedDepartmentName ? (
-                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
                   🏢 {task.assignedDepartmentName}
                 </span>
               ) : task.assignedToName ? (

@@ -175,7 +175,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
               <option value="User">Personnel (User)</option>
             </select>
 
-            <label className="block text-[10px] text-slate-500 uppercase font-bold text-emerald-400">Assign Departments (Multiple Allowed)</label>
+            <label className="block text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-400">Assign Departments (Multiple Allowed)</label>
             <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5 max-h-36 overflow-y-auto">
               {departmentsList.map((dept) => (
                 <label key={dept.departmentId} className="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
@@ -210,7 +210,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
               {displayDeptNames.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   {displayDeptNames.map((dName, idx) => (
-                    <span key={idx} className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-bold">
+                    <span key={idx} className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[10px] px-2 py-0.5 rounded font-bold">
                       🏢 {dName}
                     </span>
                   ))}
@@ -222,7 +222,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
                 </p>
               )}
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${personnel.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${personnel.status === 'Active' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
               }`}>
               {personnel.status || 'Active'}
             </span>
@@ -276,9 +276,9 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
           <div className="flex flex-wrap gap-1">
             {perms.canCreateTasks && <span className="bg-slate-950 border border-slate-800 text-[9px] text-slate-300 px-1.5 py-0.5 rounded">Create Tasks</span>}
             {perms.canManageUsers && <span className="bg-slate-950 border border-slate-800 text-[9px] text-brand-400 px-1.5 py-0.5 rounded">Manage Users</span>}
-            {perms.canViewReports && <span className="bg-slate-950 border border-slate-800 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded">Reports</span>}
-            {perms.canViewMap && <span className="bg-slate-950 border border-slate-800 text-[9px] text-teal-400 px-1.5 py-0.5 rounded">Map</span>}
-            {perms.canDeleteTasks && <span className="bg-slate-950 border border-slate-800 text-[9px] text-rose-400 px-1.5 py-0.5 rounded">Delete Tasks</span>}
+            {perms.canViewReports && <span className="bg-slate-950 border border-slate-800 text-[9px] text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded">Reports</span>}
+            {perms.canViewMap && <span className="bg-slate-950 border border-slate-800 text-[9px] text-teal-700 dark:text-teal-400 px-1.5 py-0.5 rounded">Map</span>}
+            {perms.canDeleteTasks && <span className="bg-slate-950 border border-slate-800 text-[9px] text-rose-700 dark:text-rose-400 px-1.5 py-0.5 rounded">Delete Tasks</span>}
           </div>
         )}
       </div>
@@ -316,7 +316,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
             </button>
             <button
               onClick={() => deleteUser(personnel.uid)}
-              className="p-2 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-xl transition-all cursor-pointer flex items-center justify-center flex-shrink-0"
+              className="p-2 bg-rose-50 hover:bg-rose-600 text-rose-700 dark:bg-rose-600/10 dark:text-rose-400 hover:text-white rounded-xl transition-all cursor-pointer flex items-center justify-center flex-shrink-0"
               title="Delete Personnel"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -626,8 +626,8 @@ export const Invitations: React.FC = () => {
                   </h4>
                   {dept.description && <p className="text-[11px] text-slate-400 mt-0.5">{dept.description}</p>}
                   <div className="flex items-center gap-3 mt-1.5 text-[10px] font-semibold">
-                    <span className="text-emerald-400">👥 {assignedMembers.length} Personnel</span>
-                    {clientCount > 0 && <span className="text-amber-400">👤 {clientCount} Client(s)</span>}
+                    <span className="text-emerald-700 dark:text-emerald-400">👥 {assignedMembers.length} Personnel</span>
+                    {clientCount > 0 && <span className="text-amber-700 dark:text-amber-400">👤 {clientCount} Client(s)</span>}
                   </div>
                 </div>
                 <button
@@ -635,7 +635,7 @@ export const Invitations: React.FC = () => {
                     e.stopPropagation();
                     deleteDepartment(dept.departmentId);
                   }}
-                  className="p-2 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg transition-all cursor-pointer"
+                  className="p-2 bg-rose-50 hover:bg-rose-600 text-rose-700 dark:bg-rose-600/10 dark:text-rose-400 hover:text-white rounded-lg transition-all cursor-pointer"
                   title="Delete Department"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -682,7 +682,7 @@ export const Invitations: React.FC = () => {
 
           {selectedUserUids.length > 0 && (
             <div className="bg-brand-600/10 border border-brand-500/30 p-3 rounded-xl flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-bold text-brand-300">
+              <span className="font-bold text-brand-700 dark:text-brand-300">
                 Selected: {selectedUserUids.length} User(s)
               </span>
               <span className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-semibold">
@@ -692,7 +692,7 @@ export const Invitations: React.FC = () => {
               <select
                 value={bulkDeptId}
                 onChange={(e) => setBulkDeptId(e.target.value)}
-                className="bg-slate-950 border border-emerald-500/40 rounded-lg p-1.5 text-xs text-emerald-400 font-semibold"
+                className="bg-slate-950 border border-emerald-500/40 rounded-lg p-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-semibold"
               >
                 <option value="">-- Assign Department --</option>
                 {departmentsList.map(d => (
@@ -762,7 +762,7 @@ export const Invitations: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span>{u.name}</span>
                         {isPending && (
-                          <span className="px-1.5 py-0.5 rounded text-[8px] bg-amber-500/20 text-amber-400 font-extrabold border border-amber-500/30 animate-pulse">
+                          <span className="px-1.5 py-0.5 rounded text-[8px] bg-amber-500/20 text-amber-700 dark:text-amber-400 font-extrabold border border-amber-500/30 animate-pulse">
                             🆕 1st Time Logged-In
                           </span>
                         )}
@@ -917,7 +917,7 @@ export const Invitations: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleRemoveUserFromDept(u.uid)}
-                              className="px-2.5 py-1 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
+                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-600 text-rose-700 dark:bg-rose-600/10 dark:text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
                               title="Remove from Department"
                             >
                               ✕ Remove
@@ -1001,7 +1001,7 @@ export const Invitations: React.FC = () => {
                         <div>
                           <h4 className="font-bold text-slate-200 text-xs flex items-center gap-1.5">
                             <span>👤 {client.name}</span>
-                            {client.company && <span className="text-[10px] text-emerald-400 font-normal">({client.company})</span>}
+                            {client.company && <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-normal">({client.company})</span>}
                           </h4>
                           <div className="flex flex-wrap items-center gap-3 text-[10px] text-slate-400 mt-1">
                             {client.phone && (
@@ -1009,7 +1009,7 @@ export const Invitations: React.FC = () => {
                                 href={`https://wa.me/${client.phone.replace(/[^0-9]/g, '')}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-emerald-400 hover:underline flex items-center gap-1"
+                                className="text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
                               >
                                 🟢 WA: {client.phone}
                               </a>
@@ -1021,7 +1021,7 @@ export const Invitations: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteDepartmentClient(client.clientId)}
-                          className="px-2.5 py-1 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
+                          className="px-2.5 py-1 bg-rose-50 hover:bg-rose-600 text-rose-700 dark:bg-rose-600/10 dark:text-rose-400 hover:text-white rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
                           title="Delete Client"
                         >
                           🗑️

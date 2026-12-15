@@ -6,11 +6,11 @@ import { compressImage } from '../../utils/image';
 
 // Task type flag config
 const TASK_TYPE_CONFIG: Record<string, { label: string; flag: string; color: string; bg: string; border: string }> = {
-  Normal:   { label: 'Normal',   flag: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  Regular:  { label: 'Normal',   flag: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  Medium:   { label: 'Medium',   flag: '🟡', color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-amber-500/20'   },
-  High:     { label: 'High',     flag: '🟠', color: 'text-orange-400',  bg: 'bg-orange-500/10',  border: 'border-orange-500/20'  },
-  Urgent:   { label: 'Urgent',   flag: '🔴', color: 'text-rose-400',    bg: 'bg-rose-500/10',    border: 'border-rose-500/20'    },
+  Normal:   { label: 'Normal',   flag: '🟢', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
+  Regular:  { label: 'Normal',   flag: '🟢', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
+  Medium:   { label: 'Medium',   flag: '🟡', color: 'text-amber-700 dark:text-amber-400',     bg: 'bg-amber-500/10',   border: 'border-amber-500/20'   },
+  High:     { label: 'High',     flag: '🟠', color: 'text-orange-700 dark:text-orange-400',   bg: 'bg-orange-500/10',  border: 'border-orange-500/20'  },
+  Urgent:   { label: 'Urgent',   flag: '🔴', color: 'text-rose-700 dark:text-rose-400',       bg: 'bg-rose-500/10',    border: 'border-rose-500/20'    },
 };
 
 export const TaskDetailsModal: React.FC = () => {
@@ -367,7 +367,7 @@ export const TaskDetailsModal: React.FC = () => {
                 <div>Assigned to: <span className="text-brand-400 font-semibold">{currentDetailTask.assignedToName}</span></div>
               )}
               {currentDetailTask.assignedDepartmentName && (
-                <div className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-bold flex items-center gap-1">
+                <div className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-bold flex items-center gap-1">
                   🏢 Department: {currentDetailTask.assignedDepartmentName}
                 </div>
               )}
@@ -483,7 +483,7 @@ export const TaskDetailsModal: React.FC = () => {
                         }
                         const hrs = Math.floor(diff / (1000 * 60 * 60));
                         const mins = Math.floor((diff / (1000 * 60)) % 60);
-                        return <span className="font-bold text-amber-400 font-mono">⏳ {hrs}h {mins}m remaining</span>;
+                        return <span className="font-bold text-amber-700 dark:text-amber-400 font-mono">⏳ {hrs}h {mins}m remaining</span>;
                       })()}
                     </div>
                   )}
@@ -629,12 +629,12 @@ export const TaskDetailsModal: React.FC = () => {
                     {followUpComments.map((c) => (
                       <div key={c.commentId} className="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 rounded-lg p-3 space-y-1.5">
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className="font-bold text-amber-400">
+                          <span className="font-bold text-amber-700 dark:text-amber-400">
                             {c.authorName}{' '}
                             {c.authorId === currentDetailTask.createdBy ? (
-                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-brand-500/20 text-brand-300 border border-brand-500/30 ml-1 font-bold">Assigner</span>
+                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-500/30 ml-1 font-bold">Assigner</span>
                             ) : c.authorId === currentDetailTask.assignedTo ? (
-                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 ml-1 font-bold">Assignee Response</span>
+                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 ml-1 font-bold">Assignee Response</span>
                             ) : (
                               <span className="text-[9px] text-slate-500">({c.authorRole})</span>
                             )}
@@ -644,7 +644,7 @@ export const TaskDetailsModal: React.FC = () => {
                         {c.text && <p className="text-xs text-slate-700 dark:text-slate-200">{c.text}</p>}
                         {c.voiceUrl && (
                           <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded border border-slate-800">
-                            <span className="text-[10px] text-amber-400">🎤</span>
+                            <span className="text-[10px] text-amber-700 dark:text-amber-400">🎤</span>
                             <audio src={c.voiceUrl} controls className="h-6 flex-grow text-xs" />
                           </div>
                         )}
@@ -768,7 +768,7 @@ export const TaskDetailsModal: React.FC = () => {
                             )}
                             {transferVoiceState === 'recording' && (
                               <div className="flex items-center justify-between bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 animate-pulse">
-                                <span className="text-[11px] text-rose-400 flex items-center gap-1.5">
+                                <span className="text-[11px] text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
                                   <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> Recording...
                                 </span>
                                 <button onClick={stopTransferVoice} className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold rounded transition-colors">
@@ -895,7 +895,7 @@ export const TaskDetailsModal: React.FC = () => {
                     </div>
                     {editAssignmentType === 'group' ? (
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Target Group / Department</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">Target Group / Department</label>
                         <select
                           value={editTaskForm.assignedDepartmentId || ''}
                           onChange={(e) => setEditTaskForm({ ...editTaskForm, assignedDepartmentId: e.target.value })}
@@ -1068,7 +1068,7 @@ export const TaskDetailsModal: React.FC = () => {
                   </div>
                 ) : voiceState === 'recording' ? (
                   <div className="flex items-center justify-between bg-rose-500/10 border border-rose-500/20 rounded-xl p-2 animate-pulse">
-                    <div className="flex items-center space-x-1.5 text-[11px] text-rose-400">
+                    <div className="flex items-center space-x-1.5 text-[11px] text-rose-700 dark:text-rose-400">
                       <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                       <span>Recording...</span>
                     </div>

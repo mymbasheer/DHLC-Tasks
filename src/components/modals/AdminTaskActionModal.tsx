@@ -68,7 +68,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
                 type="button"
                 onClick={() => setActionType('postpone')}
                 className={`py-2 px-3 rounded-xl font-bold border transition-all text-center cursor-pointer ${
-                  actionType === 'postpone' ? 'bg-amber-600/20 text-amber-400 border-amber-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  actionType === 'postpone' ? 'bg-amber-500/15 text-amber-700 dark:bg-amber-600/20 dark:text-amber-400 border-amber-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
                 }`}
               >
                 ⏰ Postpone
@@ -77,7 +77,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
                 type="button"
                 onClick={() => setActionType('suspend')}
                 className={`py-2 px-3 rounded-xl font-bold border transition-all text-center cursor-pointer ${
-                  actionType === 'suspend' ? 'bg-sky-600/20 text-sky-400 border-sky-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  actionType === 'suspend' ? 'bg-sky-500/15 text-sky-700 dark:bg-sky-600/20 dark:text-sky-400 border-sky-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
                 }`}
               >
                 ⏸️ Suspend
@@ -86,7 +86,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
                 type="button"
                 onClick={() => setActionType('cancel')}
                 className={`py-2 px-3 rounded-xl font-bold border transition-all text-center cursor-pointer ${
-                  actionType === 'cancel' ? 'bg-rose-600/20 text-rose-400 border-rose-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  actionType === 'cancel' ? 'bg-rose-500/15 text-rose-700 dark:bg-rose-600/20 dark:text-rose-400 border-rose-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
                 }`}
               >
                 🚫 Cancel / Delete
@@ -97,7 +97,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
           {/* Conditional Inputs */}
           {actionType === 'postpone' && (
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-400">Postpone Till Date & Time</label>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Postpone Till Date & Time</label>
               <input
                 type="datetime-local"
                 value={postponeDate}
@@ -110,7 +110,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
 
           {actionType === 'suspend' && (
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-sky-400">Suspend Timeframe (Resume Date & Time)</label>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Suspend Timeframe (Resume Date & Time)</label>
               <input
                 type="datetime-local"
                 value={suspendUntilDate}
@@ -122,7 +122,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
           )}
 
           {actionType === 'cancel' && (
-            <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-[11px] text-rose-300">
+            <div className="p-3 bg-rose-50 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/20 rounded-xl text-[11px] text-rose-700 dark:text-rose-300">
               ⚠️ Warning: Marking this task as Cancelled will halt its execution and remove it from active boards.
             </div>
           )}

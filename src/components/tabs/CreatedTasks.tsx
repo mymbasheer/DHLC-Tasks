@@ -4,10 +4,10 @@ import { useApp } from '../../context/AppContext';
 const TASK_TYPE_ORDER: Record<string, number> = { Urgent: 0, High: 1, Medium: 2, Normal: 3 };
 
 const TASK_TYPE_CONFIG: Record<string, { flag: string; color: string; bg: string; border: string; pulse?: boolean }> = {
-  Normal:  { flag: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-  Medium:  { flag: '🟡', color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-amber-500/20'   },
-  High:    { flag: '🟠', color: 'text-orange-400',  bg: 'bg-orange-500/10',  border: 'border-orange-500/20'  },
-  Urgent:  { flag: '🔴', color: 'text-rose-400',    bg: 'bg-rose-500/10',    border: 'border-rose-500/20', pulse: true },
+  Normal:  { flag: '🟢', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200 dark:border-emerald-500/20' },
+  Medium:  { flag: '🟡', color: 'text-amber-700 dark:text-amber-400',     bg: 'bg-amber-50 dark:bg-amber-500/10',     border: 'border-amber-200 dark:border-amber-500/20'     },
+  High:    { flag: '🟠', color: 'text-orange-700 dark:text-orange-400',   bg: 'bg-orange-50 dark:bg-orange-500/10',   border: 'border-orange-200 dark:border-orange-500/20'   },
+  Urgent:  { flag: '🔴', color: 'text-rose-700 dark:text-rose-400',       bg: 'bg-rose-50 dark:bg-rose-500/10',       border: 'border-rose-200 dark:border-rose-500/20', pulse: true },
 };
 
 const CARD_BORDER: Record<string, string> = {
@@ -63,7 +63,7 @@ export const CreatedTasks: React.FC = () => {
       return { 
         isAlert: true, 
         label: '🚨 OVERDUE SLA', 
-        color: 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse' 
+        color: 'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40 animate-pulse' 
       };
     }
 
@@ -72,7 +72,7 @@ export const CreatedTasks: React.FC = () => {
       return { 
         isAlert: true, 
         label: '🔴 URGENT ATTENTION', 
-        color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' 
+        color: 'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40' 
       };
     }
 
@@ -81,7 +81,7 @@ export const CreatedTasks: React.FC = () => {
       return { 
         isAlert: true, 
         label: '🟠 HIGH PRIORITY', 
-        color: 'bg-orange-500/20 text-orange-300 border-orange-500/40' 
+        color: 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-500/40' 
       };
     }
 
@@ -92,7 +92,7 @@ export const CreatedTasks: React.FC = () => {
         return { 
           isAlert: true, 
           label: '⚠️ PENDING >24H', 
-          color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' 
+          color: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40' 
         };
       }
     }
@@ -227,7 +227,7 @@ export const CreatedTasks: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <span>Target:</span>
               {task.assignedDepartmentName ? (
-                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
                   🏢 {task.assignedDepartmentName}
                 </span>
               ) : task.assignedToName ? (
@@ -327,7 +327,7 @@ export const CreatedTasks: React.FC = () => {
           <button onClick={() => openTaskDetails && openTaskDetails(task)} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-medium transition-colors cursor-pointer">
             View & Edit Details
           </button>
-          <button onClick={() => deleteTask && deleteTask(task.taskId)} className="px-3 py-1.5 bg-rose-900/40 hover:bg-rose-900/60 text-rose-300 rounded-lg font-medium transition-colors cursor-pointer border border-rose-900/30">
+          <button onClick={() => deleteTask && deleteTask(task.taskId)} className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 dark:border-rose-500/30 rounded-lg font-medium transition-colors cursor-pointer">
             Delete Task
           </button>
         </div>
@@ -348,7 +348,7 @@ export const CreatedTasks: React.FC = () => {
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold font-sans">Created Tasks Desk</h2>
             {alertTasksCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40 animate-pulse">
                 🚨 {alertTasksCount} Alert{alertTasksCount > 1 ? 's' : ''}
               </span>
             )}
@@ -415,7 +415,7 @@ export const CreatedTasks: React.FC = () => {
           {isAdmin && (
             <button
               onClick={() => setShowBroadcastModal(true)}
-              className="h-9 px-4 flex items-center justify-center bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-xl text-xs transition-all duration-200 shadow-lg shadow-rose-500/10 cursor-pointer whitespace-nowrap"
+              className="h-9 px-4 flex items-center justify-center bg-[#017561] hover:bg-[#008069] text-white font-semibold rounded-xl text-xs transition-all duration-200 shadow-lg shadow-teal-500/10 cursor-pointer whitespace-nowrap"
             >
               📢 Broadcast Alert
             </button>
@@ -460,7 +460,7 @@ export const CreatedTasks: React.FC = () => {
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
             targetFilter === 'alerts'
               ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
-              : 'bg-rose-950/20 text-rose-300 hover:bg-rose-950/40 border border-rose-800/40'
+              : 'bg-rose-100 text-rose-700 hover:bg-rose-200 border border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30 dark:border-rose-500/40'
           }`}
         >
           <span>🚨 Needs Attention / Alerts</span>
@@ -479,7 +479,7 @@ export const CreatedTasks: React.FC = () => {
           onClick={() => setSelectedDeptFilter('')}
           className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex-shrink-0 cursor-pointer ${
             selectedDeptFilter === ''
-              ? 'bg-slate-200 text-slate-900'
+              ? 'bg-[#008069] text-white border border-[#008069]'
               : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
           }`}
         >
@@ -521,11 +521,11 @@ export const CreatedTasks: React.FC = () => {
         <div
           onClick={() => setActiveStatsFilter('Active')}
           className={`p-3 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-            activeStatsFilter === 'Active' ? 'bg-brand-600/20 border-brand-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
+            activeStatsFilter === 'Active' ? 'bg-[#d9fdd3] border-[#00a884] text-[#005c4b] dark:bg-[#005c4b]/40 dark:border-[#00a884]/60 dark:text-[#d9fdd3] shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
           }`}
         >
-          <span className="text-[10px] sm:text-xs text-slate-400 font-medium block">Active Tasks</span>
-          <span className="text-lg sm:text-2xl font-bold text-slate-100 mt-1 block">
+          <span className={`text-[10px] sm:text-xs font-medium block ${activeStatsFilter === 'Active' ? 'text-[#005c4b] dark:text-[#d9fdd3]' : 'text-slate-400'}`}>Active Tasks</span>
+          <span className={`text-lg sm:text-2xl font-bold mt-1 block ${activeStatsFilter === 'Active' ? 'text-[#005c4b] dark:text-[#d9fdd3]' : 'text-slate-100'}`}>
             {baseTasks.filter(t => t.status !== 'Completed').length}
           </span>
         </div>
@@ -545,11 +545,11 @@ export const CreatedTasks: React.FC = () => {
         <div
           onClick={() => setActiveStatsFilter('In_Progress')}
           className={`p-3 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-            activeStatsFilter === 'In_Progress' ? 'bg-sky-600/20 border-sky-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
+            activeStatsFilter === 'In_Progress' ? 'bg-sky-100 border-sky-400 dark:bg-sky-600/20 dark:border-sky-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
           }`}
         >
-          <span className="text-[10px] sm:text-xs text-sky-400 font-medium block">In Progress</span>
-          <span className="text-lg sm:text-2xl font-bold text-sky-300 mt-1 block">
+          <span className="text-[10px] sm:text-xs text-sky-700 dark:text-sky-400 font-medium block">In Progress</span>
+          <span className="text-lg sm:text-2xl font-bold text-sky-800 dark:text-sky-300 mt-1 block">
             {baseTasks.filter(t => t.status === 'In_Progress').length}
           </span>
         </div>
@@ -557,11 +557,11 @@ export const CreatedTasks: React.FC = () => {
         <div
           onClick={() => setActiveStatsFilter('Completed')}
           className={`p-3 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-            activeStatsFilter === 'Completed' ? 'bg-emerald-600/20 border-emerald-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
+            activeStatsFilter === 'Completed' ? 'bg-emerald-100 border-emerald-400 dark:bg-emerald-600/20 dark:border-emerald-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
           }`}
         >
-          <span className="text-[10px] sm:text-xs text-emerald-400 font-medium block">Completed</span>
-          <span className="text-lg sm:text-2xl font-bold text-emerald-300 mt-1 block">
+          <span className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-medium block">Completed</span>
+          <span className="text-lg sm:text-2xl font-bold text-emerald-800 dark:text-emerald-300 mt-1 block">
             {baseTasks.filter(t => t.status === 'Completed').length}
           </span>
         </div>

@@ -245,7 +245,7 @@ export const Reports: React.FC = () => {
 
           {/* Department Filter */}
           <div>
-            <label className="block text-emerald-400 mb-1.5 font-bold">Department</label>
+            <label className="block text-emerald-700 dark:text-emerald-400 mb-1.5 font-bold">Department</label>
             <select
               value={reportFilters.departmentId}
               onChange={(e) => setReportFilters({ ...reportFilters, departmentId: e.target.value })}
@@ -306,7 +306,7 @@ export const Reports: React.FC = () => {
         </div>
         <div className="glass p-4 rounded-xl">
           <span className="text-[10px] text-slate-500 uppercase font-semibold">Completed Tasks</span>
-          <h3 className="text-xl font-bold text-emerald-400 mt-1">{filteredReportTasks.filter(t => t.status === 'Completed').length}</h3>
+          <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">{filteredReportTasks.filter(t => t.status === 'Completed').length}</h3>
         </div>
       </div>
 
@@ -373,7 +373,7 @@ export const Reports: React.FC = () => {
                               onClick={() => {
                                 deleteTask(task.taskId);
                               }}
-                              className="p-1.5 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg transition-all cursor-pointer"
+                              className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 dark:bg-rose-600/10 dark:text-rose-400 hover:text-white rounded-lg transition-all cursor-pointer"
                               title="Delete Task"
                             >
                               🗑️
@@ -395,7 +395,7 @@ export const Reports: React.FC = () => {
 
                             {followUps.length > 0 && (
                               <div className="pt-1 mt-1 border-t border-slate-800/60 print:border-black">
-                                <span className="font-bold text-amber-400 print:text-black text-[9px] uppercase block">Updates ({followUps.length}):</span>
+                                <span className="font-bold text-amber-700 dark:text-amber-400 print:text-black text-[9px] uppercase block">Updates ({followUps.length}):</span>
                                 <ul className="space-y-0.5 mt-0.5 pl-2">
                                   {followUps.map((c: any) => (
                                     <li key={c.commentId} className="text-[10px] text-slate-400 print:text-black">
