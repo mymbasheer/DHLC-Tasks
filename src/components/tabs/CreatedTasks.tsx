@@ -323,7 +323,7 @@ export const CreatedTasks: React.FC = () => {
           </select>
         </div>
 
-        <div className="pt-3 border-t border-slate-900 flex items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs">
           <button onClick={() => openTaskDetails && openTaskDetails(task)} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-medium transition-colors cursor-pointer">
             View & Edit Details
           </button>
@@ -359,11 +359,11 @@ export const CreatedTasks: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           {/* Admin Scope Toggle */}
           {isAdmin && (
-            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+            <div className="flex items-center w-full sm:w-auto bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setAdminScope('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg transition-all ${
                   adminScope === 'all'
                     ? 'bg-brand-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
@@ -374,7 +374,7 @@ export const CreatedTasks: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAdminScope('mine')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg transition-all ${
                   adminScope === 'mine'
                     ? 'bg-brand-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
@@ -517,7 +517,7 @@ export const CreatedTasks: React.FC = () => {
       </div>
 
       {/* Stats Filter Cards */}
-      <div className="grid grid-cols-4 gap-2 md:gap-4 text-left print:hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 md:gap-4 text-left print:hidden">
         <div
           onClick={() => setActiveStatsFilter('Active')}
           className={`p-3 sm:p-4 rounded-xl border transition-all cursor-pointer ${
@@ -568,7 +568,7 @@ export const CreatedTasks: React.FC = () => {
       </div>
 
       {/* Screen Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 print:hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 print:hidden">
         {displayedTasks.map(renderTaskCard)}
       </div>
 

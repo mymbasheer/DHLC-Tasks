@@ -7,7 +7,7 @@ export const Toast: React.FC = () => {
   if (!toast.show) return null;
 
   return (
-    <div className={`fixed top-4 right-4 z-50 glass max-w-sm rounded-xl p-4 shadow-2xl border-l-4 ${toast.type === 'error' ? 'border-l-rose-500' : 'border-l-emerald-500'} transition-all duration-300`}>
+    <div className={`fixed top-4 left-4 right-4 sm:left-auto sm:right-4 z-[100000] glass sm:max-w-sm rounded-xl p-4 shadow-2xl border-l-4 ${toast.type === 'error' ? 'border-l-rose-500' : 'border-l-emerald-500'} transition-all duration-300`}>
       <div className="flex items-start space-x-3">
         <div className="flex-shrink-0">
           {toast.type === 'error' ? (

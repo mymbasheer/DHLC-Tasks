@@ -191,7 +191,7 @@ export const CreateTaskModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
-      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-xl shadow-2xl relative flex flex-col max-h-[92vh] text-left">
+      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-xl shadow-2xl relative flex flex-col max-h-[92dvh] text-left">
         {/* Sticky Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md rounded-t-3xl">
           <div className="text-left">
@@ -344,11 +344,11 @@ export const CreateTaskModal: React.FC = () => {
                                   setAssigneeSearchQuery(u.name);
                                   setIsAssigneeDropdownOpen(false);
                                 }}
-                                className="p-2.5 hover:bg-slate-800/80 cursor-pointer flex items-center justify-between transition-colors"
+                                className="p-2.5 hover:bg-slate-800/80 cursor-pointer flex items-center justify-between gap-2 transition-colors"
                               >
-                                <div className="text-left">
-                                  <p className="text-xs font-bold text-slate-100">{u.name}</p>
-                                  <p className="text-[10px] text-slate-400">{u.email}</p>
+                                <div className="text-left min-w-0">
+                                  <p className="text-xs font-bold text-slate-100 truncate">{u.name}</p>
+                                  <p className="text-[10px] text-slate-400 truncate">{u.email}</p>
                                 </div>
                                 {deptDisplay && (
                                   <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-semibold">
@@ -407,7 +407,7 @@ export const CreateTaskModal: React.FC = () => {
 
           {/* Due Date & Deadline Picker */}
           <div className="space-y-1.5 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                 📅 Task Due Date & Deadline
               </label>
@@ -690,7 +690,7 @@ export const CreateTaskModal: React.FC = () => {
                 </div>
               ) : taskForm.taskVoiceUrl ? (
                 <div className="relative rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-center justify-between">
-                  <audio src={taskForm.taskVoiceUrl} controls className="h-6 w-[80%] text-xs" />
+                  <audio src={taskForm.taskVoiceUrl} controls className="h-6 min-w-0 flex-1 text-xs" />
                   <button
                     type="button"
                     onClick={deleteVoiceRecord}

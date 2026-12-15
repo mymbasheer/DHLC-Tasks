@@ -274,7 +274,7 @@ export const MyTasks: React.FC = () => {
         </div>
 
         {/* Card Footer Actions */}
-        <div className="pt-3 border-t border-slate-900 flex items-center justify-between gap-2 text-xs">
+        <div className="pt-3 border-t border-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs">
           <button
             onClick={() => cycleStatus && cycleStatus(task)}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
@@ -375,7 +375,7 @@ export const MyTasks: React.FC = () => {
 
       {/* Stats & Department Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-800/60 text-xs print:hidden">
-        <div className="flex items-center space-x-2 overflow-x-auto">
+        <div className="flex items-center space-x-2 overflow-x-auto max-w-full pb-1">
           <button
             onClick={() => setActiveStatsFilter('Active')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
@@ -429,12 +429,12 @@ export const MyTasks: React.FC = () => {
         </div>
 
         {/* Department Filter Selector */}
-        <div className="flex items-center space-x-2">
-          <span className="text-slate-400 font-medium text-[11px]">Department:</span>
+        <div className="flex items-center space-x-2 w-full sm:w-auto">
+          <span className="text-slate-400 font-medium text-[11px] flex-shrink-0">Department:</span>
           <select
             value={selectedDeptFilter}
             onChange={(e) => setSelectedDeptFilter(e.target.value)}
-            className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-slate-200 text-xs focus:outline-none focus:border-brand-500 font-semibold"
+            className="flex-1 sm:flex-none bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 sm:py-1 text-slate-200 text-xs focus:outline-none focus:border-brand-500 font-semibold"
           >
             <option value="">All Departments</option>
             {departmentsList.map(d => (
@@ -446,7 +446,7 @@ export const MyTasks: React.FC = () => {
       </div>
 
       {/* Screen Cards View (Hidden when printing) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 print:hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 print:hidden">
         {displayedTasks.map(renderTaskCard)}
       </div>
 

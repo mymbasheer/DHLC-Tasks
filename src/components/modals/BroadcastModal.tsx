@@ -47,7 +47,7 @@ export const BroadcastModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
-      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-2xl relative space-y-5 text-left">
+      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-md max-h-[90dvh] overflow-y-auto my-auto p-5 sm:p-7 shadow-2xl relative space-y-5 text-left">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-lg">
@@ -130,7 +130,7 @@ export const BroadcastModal: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2">
           <button
             type="button"
             onClick={handleClose}

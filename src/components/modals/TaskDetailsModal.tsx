@@ -352,16 +352,25 @@ export const TaskDetailsModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-4xl p-4 sm:p-6 space-y-4 sm:space-y-6 flex flex-col max-h-[95vh] sm:max-h-[90vh] shadow-2xl">
+      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-4xl p-4 sm:p-6 space-y-4 sm:space-y-6 flex flex-col max-h-[95dvh] sm:max-h-[90dvh] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="min-w-0 flex-1 pr-8 sm:pr-0 relative">
+            <button
+              onClick={() => { setShowTaskDetailsModal(false); setIsTaskEditMode(false); }}
+              className="sm:hidden absolute top-0 right-0 p-1 text-slate-400 hover:text-slate-200"
+              aria-label="Close modal"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
             {/* Task type flag badge */}
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide border ${typeConfig.bg} ${typeConfig.color} ${typeConfig.border}`}>
               <span>{typeConfig.flag}</span>
               <span>{typeConfig.label}</span>
             </span>
-            <h3 className="text-xl font-bold mt-2 text-slate-100">{currentDetailTask.taskTitle}</h3>
+            <h3 className="text-lg sm:text-xl font-bold mt-2 text-slate-100 break-words">{currentDetailTask.taskTitle}</h3>
             <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-400">
               {currentDetailTask.assignedToName && (
                 <div>Assigned to: <span className="text-brand-400 font-semibold">{currentDetailTask.assignedToName}</span></div>
@@ -373,15 +382,15 @@ export const TaskDetailsModal: React.FC = () => {
               )}
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-shrink-0">
             {isOwnerOrAdmin && (
-              <div className="flex items-center space-x-1.5 mr-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {!isTaskEditMode && (
-                  <button onClick={startEditTask} className="px-2.5 py-1 bg-brand-600 hover:bg-brand-500 text-white rounded text-[10px] font-semibold transition-all">
+                  <button onClick={startEditTask} className="px-2.5 py-1.5 sm:py-1 bg-brand-600 hover:bg-brand-500 text-white rounded-lg sm:rounded text-[11px] sm:text-[10px] font-semibold transition-all cursor-pointer">
                     ✏️ Edit Task
                   </button>
                 )}
-                <button onClick={() => deleteTask(currentDetailTask.taskId)} className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-semibold transition-all">
+                <button onClick={() => deleteTask(currentDetailTask.taskId)} className="px-2.5 py-1.5 sm:py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg sm:rounded text-[11px] sm:text-[10px] font-semibold transition-all cursor-pointer">
                   🗑️ Delete Task
                 </button>
                 {userRole === 'Admin' && currentDetailTask.status !== 'Pending' && (
@@ -391,7 +400,7 @@ export const TaskDetailsModal: React.FC = () => {
                         await updateTaskStatus(currentDetailTask, 'Pending');
                       }
                     }}
-                    className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] font-semibold transition-all cursor-pointer"
+                    className="px-2.5 py-1.5 sm:py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg sm:rounded text-[11px] sm:text-[10px] font-semibold transition-all cursor-pointer"
                   >
                     🔄 Reset Task
                   </button>
@@ -400,12 +409,12 @@ export const TaskDetailsModal: React.FC = () => {
             )}
             <button
               onClick={handleWhatsAppShare}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold transition-all flex items-center space-x-1 shadow-sm mr-2"
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] sm:text-[10px] font-bold transition-all flex items-center space-x-1 shadow-sm cursor-pointer"
               title="Share task & attachments via WhatsApp"
             >
               <span>🟢 Share WA</span>
             </button>
-            <button onClick={() => { setShowTaskDetailsModal(false); setIsTaskEditMode(false); }} className="text-slate-400 hover:text-slate-200">
+            <button onClick={() => { setShowTaskDetailsModal(false); setIsTaskEditMode(false); }} className="hidden sm:inline-flex text-slate-400 hover:text-slate-200 cursor-pointer" aria-label="Close modal">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -421,7 +430,7 @@ export const TaskDetailsModal: React.FC = () => {
               {firstComment ? (
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 shadow-sm">
                   {/* Header row: label + assigner name + timestamp + reply button */}
-                  <div className="flex items-center justify-between border-b border-brand-500/10 pb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-500/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-black">📩 Message from Assigner</span>
                     </div>
@@ -561,7 +570,7 @@ export const TaskDetailsModal: React.FC = () => {
                           onChange={(e) => setNewCommentText(e.target.value)}
                           placeholder="Type your reply to assigner..."
                           autoFocus
-                          className="w-full bg-slate-50 dark:bg-slate-950 border border-brand-500/30 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500 shadow-[0_0_10px_rgba(var(--brand-500),0.1)]"
+                          className="min-w-0 flex-1 bg-slate-50 dark:bg-slate-950 border border-brand-500/30 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500 shadow-[0_0_10px_rgba(var(--brand-500),0.1)]"
                         />
                         
                         {/* Image Upload Button */}
@@ -628,7 +637,7 @@ export const TaskDetailsModal: React.FC = () => {
                   <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                     {followUpComments.map((c) => (
                       <div key={c.commentId} className="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 rounded-lg p-3 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px]">
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
                           <span className="font-bold text-amber-700 dark:text-amber-400">
                             {c.authorName}{' '}
                             {c.authorId === currentDetailTask.createdBy ? (
@@ -1057,7 +1066,7 @@ export const TaskDetailsModal: React.FC = () => {
                   </div>
                 ) : editTaskForm.taskVoiceUrl ? (
                   <div className="relative rounded-lg border border-slate-800 bg-slate-950 p-2 flex items-center justify-between">
-                    <audio src={editTaskForm.taskVoiceUrl} controls className="h-6 w-[80%] text-xs" />
+                    <audio src={editTaskForm.taskVoiceUrl} controls className="h-6 min-w-0 flex-1 text-xs" />
                     <button
                       type="button"
                       onClick={deleteEditVoiceRecord}
@@ -1131,7 +1140,7 @@ export const TaskDetailsModal: React.FC = () => {
 
             {/* Work Order Checklist Builder / Editor */}
             <div className="space-y-2.5 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                   📋 Work Order Checklist ({editTaskForm.checklist?.length || 0})
                 </label>

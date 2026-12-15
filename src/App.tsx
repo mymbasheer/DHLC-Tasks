@@ -76,7 +76,7 @@ const AppContent: React.FC = () => {
         ) : (
           <>
             <Navigation />
-            <main className="flex-grow p-4 md:p-6 space-y-6 overflow-x-hidden">
+            <main className="flex-grow min-w-0 p-3 sm:p-4 md:p-6 space-y-6 overflow-x-hidden">
               <MyTasks />
               <CompletedTasks />
               <CreatedTasks />
@@ -95,7 +95,7 @@ const AppContent: React.FC = () => {
 
       {activeReminderAlarm && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="glass rounded-3xl p-8 max-w-sm w-full text-center space-y-6 border border-brand-500/30 shadow-2xl animate-shake">
+          <div className="glass rounded-3xl p-6 sm:p-8 max-w-sm w-full max-h-[90dvh] overflow-y-auto text-center space-y-6 border border-brand-500/30 shadow-2xl animate-shake">
             <div className="w-20 h-20 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto text-4xl animate-ring-bell shadow-[0_0_20px_rgba(244,63,94,0.4)]">
               🔔
             </div>
@@ -119,7 +119,7 @@ const AppContent: React.FC = () => {
         </div>
       )}      {activeBroadcast && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="glass rounded-3xl p-8 max-w-sm w-full text-center space-y-6 border border-rose-500/30 shadow-2xl animate-shake">
+          <div className="glass rounded-3xl p-6 sm:p-8 max-w-sm w-full max-h-[90dvh] overflow-y-auto text-center space-y-6 border border-rose-500/30 shadow-2xl animate-shake">
             <div className="w-20 h-20 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto text-4xl animate-ring-bell shadow-[0_0_20px_rgba(244,63,94,0.4)]">
               📢
             </div>
@@ -156,7 +156,7 @@ const AppContent: React.FC = () => {
 
       {customDialog && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="glass rounded-3xl p-6 max-w-sm w-full space-y-4 border border-brand-500/30 shadow-2xl text-left">
+          <div className="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full max-h-[90dvh] overflow-y-auto space-y-4 border border-brand-500/30 shadow-2xl text-left">
             <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
               ⚠️ {customDialog.title}
             </h3>

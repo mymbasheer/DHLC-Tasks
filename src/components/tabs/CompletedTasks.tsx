@@ -172,11 +172,11 @@ export const CompletedTasks: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           {/* Admin Scope Toggle */}
           {isAdmin && (
-            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+            <div className="flex items-center w-full sm:w-auto bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setAdminScope('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg transition-all ${
                   adminScope === 'all'
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
@@ -187,7 +187,7 @@ export const CompletedTasks: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAdminScope('mine')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-none px-3 py-1.5 rounded-lg transition-all ${
                   adminScope === 'mine'
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
@@ -201,7 +201,7 @@ export const CompletedTasks: React.FC = () => {
           <select
             value={selectedDeptFilter}
             onChange={(e) => setSelectedDeptFilter(e.target.value)}
-            className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold"
+            className="w-full sm:w-auto bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500 font-semibold"
           >
             <option value="">All Departments</option>
             {departmentsList.map(d => (
@@ -233,7 +233,7 @@ export const CompletedTasks: React.FC = () => {
           No completed tasks found in history.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 print:hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 print:hidden">
           {displayedTasks.map(renderTaskCard)}
         </div>
       )}

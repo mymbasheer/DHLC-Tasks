@@ -77,7 +77,7 @@ export const InstallPrompt: React.FC = () => {
       <div className="fixed inset-0 z-[9995] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         {/* iOS manual setup step-by-step modal */}
         {showIOSSteps ? (
-          <div className="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl relative"
+          <div className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl shadow-2xl relative"
             style={{ background: 'linear-gradient(135deg, #0b141a 0%, #005c4b 50%, #111b21 100%)', border: '1px solid rgba(0,168,132,0.35)' }}
           >
             <div className="p-6 space-y-5 text-left">
@@ -120,7 +120,7 @@ export const InstallPrompt: React.FC = () => {
           </div>
         ) : (
           <div
-            className="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden"
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl shadow-2xl"
             style={{
               background: 'linear-gradient(135deg, #0b141a 0%, #005c4b 50%, #111b21 100%)',
               border: '1px solid rgba(0,168,132,0.35)',

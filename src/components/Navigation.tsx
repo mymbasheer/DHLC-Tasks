@@ -132,7 +132,7 @@ export const Navigation: React.FC = () => {
       )}
 
       <aside
-        className={`fixed md:sticky top-0 md:top-[65px] left-0 z-50 md:z-30 h-screen md:h-[calc(100vh-65px)] w-64 shrink-0 bg-white dark:bg-[#111b21] border-r border-[#d1d7db] dark:border-[#222e35] p-4 space-y-4 overflow-y-auto transition-transform duration-300 md:translate-x-0 ${
+        className={`fixed md:sticky top-0 md:top-[65px] left-0 z-50 md:z-30 h-dvh md:h-[calc(100dvh-65px)] w-64 max-w-[85vw] shrink-0 bg-white dark:bg-[#111b21] border-r border-[#d1d7db] dark:border-[#222e35] p-4 space-y-4 overflow-y-auto transition-transform duration-300 md:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -167,7 +167,7 @@ export const Navigation: React.FC = () => {
                   setCurrentTab(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`flex items-center space-x-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer w-full group ${
+                className={`flex items-center space-x-3 px-3.5 py-3 md:py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer w-full group ${
                   isActive
                     ? 'bg-[#008069] text-white shadow-sm font-bold'
                     : 'text-[#54656f] dark:text-[#aebac1] hover:bg-[#f0f2f5] dark:hover:bg-[#202c33] hover:text-[#111b21] dark:hover:text-[#e9edef]'

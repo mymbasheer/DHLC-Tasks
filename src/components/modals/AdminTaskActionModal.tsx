@@ -43,7 +43,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-6 space-y-5 text-left shadow-2xl">
+      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-5 text-left shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h3 className="text-base font-bold text-slate-100 flex items-center gap-2 font-sans">
@@ -63,7 +63,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
           {/* Action Selector */}
           <div className="space-y-1.5">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Select Action</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setActionType('postpone')}
@@ -142,7 +142,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}

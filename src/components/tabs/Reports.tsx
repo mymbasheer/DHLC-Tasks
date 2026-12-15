@@ -220,7 +220,7 @@ export const Reports: React.FC = () => {
             </button>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 text-xs">
           {/* Date From */}
           <div>
             <label className="block text-slate-400 mb-1.5 font-medium">Date From</label>
@@ -299,7 +299,7 @@ export const Reports: React.FC = () => {
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-2 gap-4 text-xs max-w-sm print:hidden">
+      <div className="grid grid-cols-2 gap-4 text-xs w-full sm:max-w-sm print:hidden">
         <div className="glass p-4 rounded-xl">
           <span className="text-[10px] text-slate-500 uppercase font-semibold">Filtered Tasks</span>
           <h3 className="text-xl font-bold text-slate-200 mt-1">{filteredReportTasks.length}</h3>
@@ -342,6 +342,12 @@ export const Reports: React.FC = () => {
                         <td className="p-3 font-semibold text-slate-200 print:text-black print:border print:border-black align-top">
                           <div className="font-bold text-slate-100 print:text-black print:font-bold print:block">
                             {task.taskTitle || (task as any).workOrderNo || (task as any).title || `WO-${task.taskId.substring(0, 6)}`}
+                          </div>
+                          <div className="md:hidden print:hidden mt-1 space-y-0.5 text-[10px] text-slate-400 font-normal">
+                            {task.urgency && <div>Urgency: <span className="font-semibold text-slate-300">{task.urgency}</span></div>}
+                            {task.dueDate && (
+                              <div className="font-mono">Due: {new Date(task.dueDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</div>
+                            )}
                           </div>
                         </td>
                         <td className="p-3 print:border print:border-black align-top">

@@ -191,7 +191,7 @@ export const Performance: React.FC = () => {
       {/* Departmental Productivity Comparison Grid */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider">🏢 Department Productivity Breakdown</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {departmentStats.map(dept => (
             <div key={dept.departmentId} className="glass p-4 rounded-xl space-y-2 border border-slate-800">
               <div className="flex items-center justify-between">
@@ -217,18 +217,18 @@ export const Performance: React.FC = () => {
 
       {/* Leaderboard Ranking Table */}
       <div className="glass rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">🏆 Personnel Leaderboard</h3>
           <input
             type="text"
             placeholder="Search personnel..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1 text-xs text-slate-200 focus:outline-none"
+            className="w-full sm:w-56 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 sm:py-1 text-xs text-slate-200 focus:outline-none focus:border-brand-500"
           />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
+          <table className="w-full min-w-[600px] text-left text-xs text-slate-300">
             <thead className="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
               <tr>
                 <th className="p-3">Rank</th>

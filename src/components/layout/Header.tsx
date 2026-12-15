@@ -18,12 +18,15 @@ export const Header: React.FC = () => {
   if (!user) return null;
 
   return (
-    <header className="sticky top-0 z-40 px-4 md:px-6 py-3 flex items-center justify-between bg-[#f0f2f5] dark:bg-[#202c33] border-b border-[#d1d7db] dark:border-[#2a3942]">
-      <div className="flex items-center space-x-3">
+    <header
+      className="sticky top-0 z-40 px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 bg-[#f0f2f5] dark:bg-[#202c33] border-b border-[#d1d7db] dark:border-[#2a3942]"
+      style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
+    >
+      <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
         {/* Hamburger Toggle (Mobile Only) */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
+          className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-colors touch-target cursor-pointer flex-shrink-0"
           aria-label="Toggle navigation menu"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,19 +42,19 @@ export const Header: React.FC = () => {
           </svg>
         </div>
 
-        <div>
-          <h1 className="text-base font-bold tracking-tight bg-gradient-to-r from-slate-900 via-brand-600 to-emerald-600 dark:from-white dark:via-brand-400 dark:to-emerald-300 bg-clip-text text-transparent">
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base font-bold tracking-tight truncate bg-gradient-to-r from-slate-900 via-brand-600 to-emerald-600 dark:from-white dark:via-brand-400 dark:to-emerald-300 bg-clip-text text-transparent">
             DHLC Tasks
           </h1>
         </div>
       </div>
 
-      <div className="flex items-center space-x-2 sm:space-x-3">
+      <div className="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
         {/* Real-time Delta Sync & Offline State Indicator (Clickable to trigger manual sync) */}
         <button 
           onClick={() => triggerDeltaSync()}
           disabled={syncStatus === 'syncing'}
-          className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+          className={`flex items-center space-x-1.5 px-2.5 py-1.5 sm:py-1 min-h-[36px] sm:min-h-0 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
             isOnline 
               ? (pendingOutboxCount > 0 
                   ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40' 

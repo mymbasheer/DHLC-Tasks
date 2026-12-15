@@ -23,27 +23,27 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-6 space-y-5 text-left shadow-2xl overflow-y-auto max-h-[90vh]">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+      <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-5 sm:p-6 space-y-5 text-left shadow-2xl overflow-y-auto max-h-[90dvh]">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-md flex-shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-100 font-sans">{user.name}</h3>
-              <p className="text-xs text-slate-400">{user.email}</p>
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-slate-100 font-sans truncate">{user.name}</h3>
+              <p className="text-xs text-slate-400 truncate">{user.email}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
           >
             ✕
           </button>
         </div>
 
         {/* Details & Roles */}
-        <div className="grid grid-cols-2 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-850 space-y-1">
             <span className="text-[10px] text-slate-500 uppercase font-bold block">Role & Status</span>
             <div className="flex items-center justify-between pt-0.5">

@@ -31,12 +31,12 @@ export const MapView: React.FC = () => {
           <p className="text-xs text-slate-400">View real-time spatial locations captured during task dispatch and personnel site visits</p>
         </div>
 
-        <div className="flex items-center space-x-3 text-xs">
-          <span className="text-slate-400 font-medium">Department:</span>
+        <div className="flex items-center space-x-3 text-xs w-full sm:w-auto">
+          <span className="text-slate-400 font-medium flex-shrink-0">Department:</span>
           <select
             value={selectedDeptId}
             onChange={(e) => setSelectedDeptId(e.target.value)}
-            className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-semibold focus:outline-none focus:border-brand-500"
+            className="flex-1 sm:flex-none bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-semibold focus:outline-none focus:border-brand-500"
           >
             <option value="">All Departments</option>
             {departmentsList.map(d => (
@@ -64,7 +64,7 @@ export const MapView: React.FC = () => {
       </div>
 
       {/* Task Location Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
         {mappedTasks.map(task => {
           const loc = task.lastOpenedLocation || task.assigneeOpenLocation || task.createdLocation;
           const locType = task.lastOpenedLocation ? 'Last Opened' : (task.assigneeOpenLocation ? 'Opened' : 'Created');

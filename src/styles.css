@@ -93,11 +93,16 @@
 }
 
 /* ─── Base Body ────────────────────────────────────────────── */
+html, body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--slate-955);
   background-image: var(--bg-gradient);
-  @apply text-slate-400 font-sans antialiased min-h-screen;
+  @apply text-slate-400 font-sans antialiased min-h-dvh;
   font-family: var(--font-sans);
+  padding-bottom: env(safe-area-inset-bottom);
   transition: background-color 0.3s ease, background-image 0.3s ease;
 }
 
@@ -237,4 +242,12 @@ h1, h2, h3, h4, h5, h6 {
 /* ─── Input / Select / Textarea base ───────────────────────── */
 input, select, textarea {
   color-scheme: dark light;
+}
+
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
