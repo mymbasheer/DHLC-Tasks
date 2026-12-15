@@ -9,6 +9,8 @@ export const CreateTaskModal: React.FC = () => {
   const {
     showCreateTaskModal,
     setShowCreateTaskModal,
+    createTaskMode,
+    setCreateTaskMode,
     taskForm,
     setTaskForm,
     assignableUsers,
@@ -16,7 +18,6 @@ export const CreateTaskModal: React.FC = () => {
     submitCreateTask
   } = useApp();
 
-  const [assignmentType, setAssignmentType] = useState<'individual' | 'department'>('individual');
   const [taskTitlePreview, setTaskTitlePreview] = useState<string>('...');
   const [voiceState, setVoiceState] = useState<'idle' | 'recording' | 'finished'>('idle');
   const [imageUploading, setImageUploading] = useState(false);
@@ -194,7 +195,9 @@ export const CreateTaskModal: React.FC = () => {
         {/* Sticky Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md rounded-t-3xl">
           <div className="text-left">
-            <h3 className="text-lg font-bold text-slate-100 font-sans">Create New Task / Work Order</h3>
+            <h3 className="text-lg font-bold text-slate-100 font-sans">
+              {createTaskMode === 'group' ? 'Create Group Task' : 'Create Personal Task'}
+            </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Task Ref: <span className="font-mono font-bold text-brand-400">{taskTitlePreview}</span>
               <span className="text-[10px] text-slate-500 ml-1.5">(Auto-assigned Ref)</span>
@@ -229,30 +232,31 @@ export const CreateTaskModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setAssignmentType('individual');
+                  setCreateTaskMode('personal');
                   setTaskForm({ ...taskForm, assignedDepartmentId: '' });
                 }}
-                className={`py-2 rounded-lg transition-all ${
-                  assignmentType === 'individual'
+                className={`py-2 rounded-lg transition-all cursor-pointer ${
+                  createTaskMode === 'personal'
                     ? 'bg-brand-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                👤 Individual Personnel
+                👤 Personal Task
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setAssignmentType('department');
+                  setCreateTaskMode('group');
                   setTaskForm({ ...taskForm, assignedTo: '' });
+                  setAssigneeSearchQuery('');
                 }}
-                className={`py-2 rounded-lg transition-all ${
-                  assignmentType === 'department'
+                className={`py-2 rounded-lg transition-all cursor-pointer ${
+                  createTaskMode === 'group'
                     ? 'bg-emerald-600 text-white shadow'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                🏢 Department Group
+                🏢 Group Task
               </button>
             </div>
           </div>
@@ -273,7 +277,7 @@ export const CreateTaskModal: React.FC = () => {
               </select>
             </div>
             
-            {assignmentType === 'individual' ? (
+            {createTaskMode === 'personal' ? (
               <div className="relative" ref={assigneeDropdownRef}>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   Assignee {taskForm.assignedTo && <span className="text-emerald-400 font-normal">✓ Selected</span>}
@@ -371,11 +375,11 @@ export const CreateTaskModal: React.FC = () => {
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 font-bold text-emerald-400">Target Department</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2 font-bold text-emerald-400">Target Group / Department</label>
                 <select
                   value={taskForm.assignedDepartmentId}
                   onChange={(e) => setTaskForm({ ...taskForm, assignedDepartmentId: e.target.value })}
-                  required={assignmentType === 'department'}
+                  required
                   className="w-full bg-slate-900 border border-emerald-500/50 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-emerald-500 text-sm font-semibold"
                 >
                   <option value="">-- Choose Department --</option>
@@ -385,6 +389,18 @@ export const CreateTaskModal: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {taskForm.assignedDepartmentId && (() => {
+                  const deptId = taskForm.assignedDepartmentId;
+                  const memberCount = assignableUsers.filter(
+                    (u: any) => u.departmentIds?.includes(deptId) || u.departmentId === deptId
+                  ).length;
+                  return (
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-400">
+                      <span>👥</span>
+                      <span>{memberCount} active user{memberCount === 1 ? '' : 's'} in this group</span>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>

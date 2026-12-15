@@ -28,7 +28,7 @@ export const MyTasks: React.FC = () => {
     todayDateKey,
     setTodayDateKey,
     filteredMyTasks,
-    setShowCreateTaskModal,
+    openCreateTaskModal,
     setShowBroadcastModal,
     hasUnreadComments,
     taskStatusClass,
@@ -113,6 +113,8 @@ export const MyTasks: React.FC = () => {
     const voiceUrl = firstComment?.voiceUrl || '';
     const imageUrl = firstComment?.imageUrl || '';
 
+    const isGroupTask = task.assignmentType === 'group' || (Boolean(task.assignedDepartmentId) && !task.assignedTo);
+
     // Follow-up messages = comments after the first (added by admin/owner after task creation)
     const followUpComments = allComments.slice(1).filter((c: any) => c.authorId !== task.assignedTo);
     const hasFollowUps = followUpComments.length > 0;
@@ -148,6 +150,11 @@ export const MyTasks: React.FC = () => {
 
           <div className="text-[10px] text-slate-400 font-medium flex flex-wrap gap-2 items-center">
             <div>Assigned Date: <span className="text-slate-200 font-bold">{task.dateKey || 'Not Set'}</span></div>
+            {isGroupTask && (
+              <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">
+                🏢 Group Task
+              </span>
+            )}
             {task.assignedDepartmentName && (
               <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-bold">
                 🏢 {task.assignedDepartmentName}
@@ -218,22 +225,24 @@ export const MyTasks: React.FC = () => {
         </div>
 
         {/* Inline Assignment & Follow-up Controls */}
-        <div className="border-t border-slate-900 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs">
-          <div>
-            <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reassign Task</label>
-            <select
-              value={task.assignedTo || ''}
-              onChange={(e) => handleReassign(task, e.target.value)}
-              className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
-            >
-              <option value="">-- Choose User --</option>
-              {assignableUsers.map((u: any) => (
-                <option key={u.uid} value={u.uid}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className={`border-t border-slate-900 pt-3 grid grid-cols-1 ${isGroupTask ? '' : 'sm:grid-cols-2'} gap-3 text-left text-xs`}>
+          {!isGroupTask && (
+            <div>
+              <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reassign Task</label>
+              <select
+                value={task.assignedTo || ''}
+                onChange={(e) => handleReassign(task, e.target.value)}
+                className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
+              >
+                <option value="">-- Choose User --</option>
+                {assignableUsers.map((u: any) => (
+                  <option key={u.uid} value={u.uid}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Follow-up / Move Date</label>
@@ -319,12 +328,20 @@ export const MyTasks: React.FC = () => {
           </button>
 
           {canCreate && (
-            <button
-              onClick={() => setShowCreateTaskModal(true)}
-              className="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-brand-600/20 flex items-center space-x-1.5"
-            >
-              <span>+ Create Task</span>
-            </button>
+            <>
+              <button
+                onClick={() => openCreateTaskModal('personal')}
+                className="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-brand-600/20 flex items-center space-x-1.5"
+              >
+                <span>+ Personal Task</span>
+              </button>
+              <button
+                onClick={() => openCreateTaskModal('group')}
+                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-emerald-600/20 flex items-center space-x-1.5"
+              >
+                <span>+ Group Task</span>
+              </button>
+            </>
           )}
           {userRole === 'Admin' && (
             <button

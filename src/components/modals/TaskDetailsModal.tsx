@@ -21,6 +21,7 @@ export const TaskDetailsModal: React.FC = () => {
     userRole,
     user,
     usersList,
+    departmentsList,
     transferTask,
     updateTaskStatus,
     newCommentText,
@@ -788,35 +789,104 @@ export const TaskDetailsModal: React.FC = () => {
             }}
             className="space-y-4 text-left overflow-y-auto pr-1 flex-grow"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Task Type</label>
-                <select
-                  value={editTaskForm.taskType || 'Normal'}
-                  onChange={(e) => setEditTaskForm({ ...editTaskForm, taskType: e.target.value })}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-brand-500 text-sm"
-                >
-                  <option value="Normal">🟢 Normal</option>
-                  <option value="Medium">🟡 Medium</option>
-                  <option value="High">🟠 High</option>
-                  <option value="Urgent">🔴 Urgent</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Assignee</label>
-                <select
-                  value={editTaskForm.assignedTo || ''}
-                  onChange={(e) => setEditTaskForm({ ...editTaskForm, assignedTo: e.target.value })}
-                  required
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-brand-500 text-sm"
-                >
-                  <option value="">-- Choose User --</option>
-                  {usersList.map((u) => (
-                    <option key={u.uid} value={u.uid}>{u.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            {/* Assignment Type Toggle */}
+            {(() => {
+              const editAssignmentType: 'personal' | 'group' =
+                editTaskForm.assignmentType ||
+                (editTaskForm.assignedDepartmentId && !editTaskForm.assignedTo ? 'group' : 'personal');
+              return (
+                <>
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">Dispatch Target</label>
+                    <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditTaskForm({
+                            ...editTaskForm,
+                            assignmentType: 'personal',
+                            assignedDepartmentId: ''
+                          })
+                        }
+                        className={`py-2 rounded-lg transition-all cursor-pointer ${
+                          editAssignmentType === 'personal'
+                            ? 'bg-brand-600 text-white shadow'
+                            : 'text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        👤 Personal Task
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditTaskForm({
+                            ...editTaskForm,
+                            assignmentType: 'group',
+                            assignedTo: ''
+                          })
+                        }
+                        className={`py-2 rounded-lg transition-all cursor-pointer ${
+                          editAssignmentType === 'group'
+                            ? 'bg-emerald-600 text-white shadow'
+                            : 'text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        🏢 Group Task
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Task Type</label>
+                      <select
+                        value={editTaskForm.taskType || 'Normal'}
+                        onChange={(e) => setEditTaskForm({ ...editTaskForm, taskType: e.target.value })}
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-brand-500 text-sm"
+                      >
+                        <option value="Normal">🟢 Normal</option>
+                        <option value="Medium">🟡 Medium</option>
+                        <option value="High">🟠 High</option>
+                        <option value="Urgent">🔴 Urgent</option>
+                      </select>
+                    </div>
+                    {editAssignmentType === 'group' ? (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Target Group / Department</label>
+                        <select
+                          value={editTaskForm.assignedDepartmentId || ''}
+                          onChange={(e) => setEditTaskForm({ ...editTaskForm, assignedDepartmentId: e.target.value })}
+                          required
+                          className="w-full bg-slate-900 border border-emerald-500/50 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-emerald-500 text-sm font-semibold"
+                        >
+                          <option value="">-- Choose Department --</option>
+                          {departmentsList.map((d) => (
+                            <option key={d.departmentId} value={d.departmentId}>
+                              🏢 {d.departmentName}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Assignee</label>
+                        <select
+                          value={editTaskForm.assignedTo || ''}
+                          onChange={(e) => setEditTaskForm({ ...editTaskForm, assignedTo: e.target.value })}
+                          required
+                          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-brand-500 text-sm"
+                        >
+                          <option value="">-- Choose User --</option>
+                          {usersList.map((u) => (
+                            <option key={u.uid} value={u.uid}>{u.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Task Message / Description */}
             <div>

@@ -91,6 +91,7 @@ export interface Task {
   taskId: string;
   taskTitle: string;
   taskType: string;
+  assignmentType?: 'personal' | 'group';
   assignedTo: string;
   assignedToName: string;
   assignedDepartmentId?: string;

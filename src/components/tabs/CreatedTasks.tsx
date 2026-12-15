@@ -22,7 +22,7 @@ export const CreatedTasks: React.FC = () => {
     currentTab,
     createdTasks,
     masterTasks,
-    setShowCreateTaskModal,
+    openCreateTaskModal,
     taskStatusClass,
     taskStatusName,
     openTaskDetails,
@@ -355,10 +355,16 @@ export const CreatedTasks: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setShowCreateTaskModal(true)}
+            onClick={() => openCreateTaskModal('personal')}
             className="h-9 px-4 flex items-center justify-center bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl text-xs transition-all duration-200 shadow-lg shadow-brand-500/10 cursor-pointer whitespace-nowrap"
           >
-            + Create Task
+            + Personal Task
+          </button>
+          <button
+            onClick={() => openCreateTaskModal('group')}
+            className="h-9 px-4 flex items-center justify-center bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs transition-all duration-200 shadow-lg shadow-emerald-500/10 cursor-pointer whitespace-nowrap"
+          >
+            + Group Task
           </button>
           {isAdmin && (
             <button

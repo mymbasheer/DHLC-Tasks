@@ -114,6 +114,9 @@ export interface AppContextType {
   
   showCreateTaskModal: boolean;
   setShowCreateTaskModal: (b: boolean) => void;
+  createTaskMode: 'personal' | 'group';
+  setCreateTaskMode: (mode: 'personal' | 'group') => void;
+  openCreateTaskModal: (mode: 'personal' | 'group') => void;
   
   generatedLink: string;
   setGeneratedLink: (s: string) => void;
@@ -387,6 +390,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [newTaskTypeForm, setNewTaskTypeForm] = useState({ typeName: '' });
   
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
+  const [createTaskMode, setCreateTaskMode] = useState<'personal' | 'group'>('personal');
+  const openCreateTaskModal = (mode: 'personal' | 'group') => {
+    setCreateTaskMode(mode);
+    setTaskForm((prev: any) => ({
+      ...prev,
+      assignmentType: mode,
+      assignedTo: mode === 'group' ? '' : prev.assignedTo,
+      assignedDepartmentId: mode === 'personal' ? '' : prev.assignedDepartmentId
+    }));
+    setShowCreateTaskModal(true);
+  };
   const [generatedLink, setGeneratedLink] = useState('');
   
   const [isTaskEditMode, setIsTaskEditMode] = useState(false);
@@ -953,11 +967,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Create task (Admin/Owner)
   const submitCreateTask = async () => {
     try {
+      const mode: 'personal' | 'group' = createTaskMode === 'group' ? 'group' : 'personal';
+
+      if (mode === 'group' && !taskForm.assignedDepartmentId) {
+        showToast('Please select a Department Group', 'error');
+        return;
+      }
+      if (mode === 'personal' && !taskForm.assignedTo) {
+        showToast('Please select an Assignee', 'error');
+        return;
+      }
+
       const taskId = 'task_' + Math.random().toString(36).substr(2, 9);
       const assignee = usersList.find(u => u.uid === taskForm.assignedTo);
       const assigneeName = assignee ? assignee.name : (taskForm.assignedTo ? 'Unknown' : '');
       const assignedDept = departmentsList.find(d => d.departmentId === taskForm.assignedDepartmentId);
       const assignedDeptName = assignedDept ? assignedDept.departmentName : '';
+
+      const finalAssignedTo = mode === 'group' ? '' : taskForm.assignedTo;
+      const finalAssignedToName = mode === 'group' ? '' : assigneeName;
+      const finalAssignedDepartmentId = mode === 'group' ? taskForm.assignedDepartmentId : '';
+      const finalAssignedDepartmentName = mode === 'group' ? assignedDeptName : '';
 
       const today = new Date();
       const dd = String(today.getDate()).padStart(2, '0');
@@ -1063,11 +1093,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         taskId,
         taskTitle,
         taskType: taskForm.taskType,
+        assignmentType: mode,
 
-        assignedTo: taskForm.assignedTo || '',
-        assignedToName: assigneeName,
-        assignedDepartmentId: taskForm.assignedDepartmentId || '',
-        assignedDepartmentName: assignedDeptName,
+        assignedTo: finalAssignedTo,
+        assignedToName: finalAssignedToName,
+        assignedDepartmentId: finalAssignedDepartmentId,
+        assignedDepartmentName: finalAssignedDepartmentName,
         createdBy: user.uid,
         status: 'Pending',
         urgency: (() => {
@@ -1107,7 +1138,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       // Optimistic UI update & outbox mutation
       if (userRole === 'Admin') setMasterTasks(prev => [newTask, ...prev]);
-      if (newTask.assignedTo === user.uid || (newTask.assignedDepartmentId && user.departmentIds?.includes(newTask.assignedDepartmentId))) {
+      if (
+        newTask.assignedTo === user.uid ||
+        (newTask.assignedDepartmentId &&
+          (user.departmentId === newTask.assignedDepartmentId ||
+            user.departmentIds?.includes(newTask.assignedDepartmentId)))
+      ) {
         setMyTasks(prev => [newTask, ...prev]);
       }
       setCreatedTasks(prev => [newTask, ...prev]);
@@ -1615,6 +1651,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!currentDetailTask) return;
     setIsTaskEditMode(true);
     const form = JSON.parse(JSON.stringify(currentDetailTask));
+    form.assignmentType = form.assignmentType || (form.assignedDepartmentId && !form.assignedTo ? 'group' : 'personal');
     const firstComment = form.comments && form.comments.length > 0 ? form.comments[0] : null;
     form.taskMessage = firstComment?.text || '';
     form.taskImageUrl = firstComment?.imageUrl || '';
@@ -1700,8 +1737,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateTaskDetails = async () => {
     try {
       const taskRef = doc(db, 'tasks', editTaskForm.taskId);
+      const mode: 'personal' | 'group' =
+        editTaskForm.assignmentType ||
+        (editTaskForm.assignedDepartmentId && !editTaskForm.assignedTo ? 'group' : 'personal');
+
       const assignee = usersList.find(u => u.uid === editTaskForm.assignedTo);
       const assigneeName = assignee ? assignee.name : 'Unknown';
+      const assignedDept = departmentsList.find(d => d.departmentId === editTaskForm.assignedDepartmentId);
+      const assignedDepartmentName = assignedDept ? assignedDept.departmentName : '';
 
       const commentsCopy = [...(editTaskForm.comments || [])];
       if (commentsCopy.length > 0) {
@@ -1743,8 +1786,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const updates = {
         taskTitle: editTaskForm.taskTitle,
         taskType: editTaskForm.taskType,
-        assignedTo: editTaskForm.assignedTo,
-        assignedToName: assigneeName,
+        assignmentType: mode,
+        assignedTo: mode === 'personal' ? (editTaskForm.assignedTo || '') : '',
+        assignedToName: mode === 'personal' ? assigneeName : '',
+        assignedDepartmentId: mode === 'group' ? (editTaskForm.assignedDepartmentId || '') : '',
+        assignedDepartmentName: mode === 'group' ? assignedDepartmentName : '',
         urgency: editTaskForm.urgency,
         dueDate: editTaskForm.dueDate,
         dateKey: editTaskForm.dueDate ? editTaskForm.dueDate.split('T')[0] : editTaskForm.dateKey,
@@ -2058,8 +2104,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         recordId,
         taskId: task.taskId,
         taskTitle: task.taskTitle,
-        userId: task.assignedTo,
-        userName: task.assignedToName || 'Unknown User',
+        userId: task.assignedTo || user?.uid || '',
+        userName: task.assignedToName || user?.displayName || user?.name || 'Unknown User',
         createdAt: task.createdAt,
         completedAt: now.toISOString(),
         dueDate: task.dueDate || '',
@@ -2485,6 +2531,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setNewTaskTypeForm,
       showCreateTaskModal,
       setShowCreateTaskModal,
+      createTaskMode,
+      setCreateTaskMode,
+      openCreateTaskModal,
 
       generatedLink,
       setGeneratedLink,
