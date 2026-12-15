@@ -9,13 +9,13 @@ import {
 import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBkDV7zwUyxhhn58efVzYSQmCmIMxvyI-Q",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "dhlc-tasks.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "dhlc-tasks",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "dhlc-tasks.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "603469385752",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:603469385752:web:54944a6533668540e0b36d",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-8N9LKP69S5"
 };
 
 // Initialize Firebase with Persistent IndexedDB Multi-Tab Cache (Spark Free Plan Optimized)
