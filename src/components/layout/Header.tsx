@@ -32,7 +32,7 @@ export const Header: React.FC = () => {
         </button>
 
         {/* Logo mark */}
-        <div className="p-2 rounded-xl shadow-md bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-600 flex-shrink-0">
+        <div className="p-2 rounded-xl shadow-md bg-gradient-to-br from-brand-500 via-brand-600 to-emerald-600 flex-shrink-0">
           <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
               d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -40,7 +40,7 @@ export const Header: React.FC = () => {
         </div>
 
         <div>
-          <h1 className="text-base font-bold tracking-tight bg-gradient-to-r from-slate-900 via-brand-600 to-indigo-600 dark:from-white dark:via-brand-400 dark:to-indigo-300 bg-clip-text text-transparent">
+          <h1 className="text-base font-bold tracking-tight bg-gradient-to-r from-slate-900 via-brand-600 to-emerald-600 dark:from-white dark:via-brand-400 dark:to-emerald-300 bg-clip-text text-transparent">
             DHLC Tasks
           </h1>
         </div>
@@ -62,7 +62,7 @@ export const Header: React.FC = () => {
         >
           <span className={`w-2 h-2 rounded-full ${
             syncStatus === 'syncing' 
-              ? 'bg-indigo-500 animate-spin' 
+              ? 'bg-brand-500 animate-spin' 
               : (isOnline && pendingOutboxCount === 0 ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')
           }`}></span>
           <span className="hidden sm:inline">
@@ -91,7 +91,7 @@ export const Header: React.FC = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 100 10 5 5 0 000-10z" />
             </svg>
           ) : (
-            <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           )}

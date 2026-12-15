@@ -30,7 +30,9 @@ export const CreatedTasks: React.FC = () => {
     user,
     setShowBroadcastModal,
     userRole,
-    departmentsList
+    departmentsList,
+    assignableUsers,
+    transferTask
   } = useApp();
 
   const [adminScope, setAdminScope] = useState<'all' | 'mine'>('all');
@@ -161,6 +163,19 @@ export const CreatedTasks: React.FC = () => {
     return Array.from(map.values()).filter(g => g.tasks.length > 0);
   })();
 
+  const handleReassign = async (task: any, encodedTarget: string) => {
+    if (!encodedTarget) return;
+    const [type, id] = encodedTarget.split(':') as ['personal' | 'group', string];
+    if (!id) return;
+    if (
+      (type === 'personal' && task.assignedTo === id && !task.assignedDepartmentId) ||
+      (type === 'group' && task.assignedDepartmentId === id && !task.assignedTo)
+    ) {
+      return;
+    }
+    await transferTask({ type, id }, 'Inline Reassigned from Created Tasks', task);
+  };
+
   const renderTaskCard = (task: any) => {
     if (!task) return null;
     const typeKey = task.taskType || 'Normal';
@@ -173,6 +188,11 @@ export const CreatedTasks: React.FC = () => {
     const taskMessage = firstComment?.text || '';
     const voiceUrl = firstComment?.voiceUrl || '';
     const imageUrl = firstComment?.imageUrl || '';
+
+    const isGroupTask = task.assignmentType === 'group' || (Boolean(task.assignedDepartmentId) && !task.assignedTo);
+    const currentTargetValue = isGroupTask
+      ? (task.assignedDepartmentId ? 'group:' + task.assignedDepartmentId : '')
+      : (task.assignedTo ? 'personal:' + task.assignedTo : '');
 
     return (
       <div
@@ -275,6 +295,32 @@ export const CreatedTasks: React.FC = () => {
               </span>
             </div>
           )}
+        </div>
+
+        {/* Inline Reassign / Transfer */}
+        <div className="border-t border-slate-900 pt-3 text-left text-xs">
+          <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reassign / Transfer</label>
+          <select
+            value={currentTargetValue}
+            onChange={(e) => handleReassign(task, e.target.value)}
+            className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
+          >
+            <option value="">-- Choose User or Group --</option>
+            <optgroup label="🏢 Groups (Departments)">
+              {departmentsList.map((d: any) => (
+                <option key={d.departmentId} value={'group:' + d.departmentId}>
+                  🏢 {d.departmentName}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="👤 Users (Personnel)">
+              {assignableUsers.map((u: any) => (
+                <option key={u.uid} value={'personal:' + u.uid}>
+                  👤 {u.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
         </div>
 
         <div className="pt-3 border-t border-slate-900 flex items-center justify-between gap-3 text-xs">

@@ -3,57 +3,57 @@
 @import "tailwindcss";
 
 :root {
-  --slate-50:  #090d16;
-  --slate-100: #0f172a;
-  --slate-200: #1e293b;
-  --slate-300: #334155;
-  --slate-400: #475569;
-  --slate-500: #64748b;
-  --slate-600: #94a3b8;
-  --slate-700: #cbd5e1;
-  --slate-800: #e2e8f0;
-  --slate-850: #f1f5f9;
+  --slate-50:  #0b141a;
+  --slate-100: #111b21;
+  --slate-200: #1f2c34;
+  --slate-300: #3b4a54;
+  --slate-400: #54656f;
+  --slate-500: #667781;
+  --slate-600: #8696a0;
+  --slate-700: #d1d7db;
+  --slate-800: #e9edef;
+  --slate-850: #f0f2f5;
   --slate-900: #ffffff;
-  --slate-950: #f8fafc;
-  --slate-955: #f8fafc;
-  
-  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(239, 246, 255, 0.6) 0%, rgba(245, 243, 255, 0.5) 90%);
+  --slate-950: #f0f2f5;
+  --slate-955: #efeae2;
+
+  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(217, 253, 211, 0.35) 0%, rgba(239, 234, 226, 0.9) 90%);
   --glass-bg: #ffffff;
-  --glass-border: #e2e8f0;
-  --glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --glass-border: #d1d7db;
+  --glass-shadow: 0 2px 6px -1px rgba(17, 27, 33, 0.06), 0 1px 3px -1px rgba(17, 27, 33, 0.04);
 }
 
 .dark {
-  --slate-50:  #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-200: #cbd5e1;
-  --slate-300: #94a3b8;
-  --slate-400: #64748b;
-  --slate-500: #475569;
-  --slate-600: #334155;
-  --slate-700: #1e293b;
-  --slate-800: #0f172a;
-  --slate-850: #090d16;
-  --slate-900: #0b0f19;
-  --slate-950: #040811;
-  --slate-955: #02060e;
-  
-  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(15, 23, 42, 0.95) 0%, rgba(9, 13, 22, 0.98) 90%);
-  --glass-bg: #0f172a;
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --slate-50:  #ffffff;
+  --slate-100: #e9edef;
+  --slate-200: #d1d7db;
+  --slate-300: #aebac1;
+  --slate-400: #8696a0;
+  --slate-500: #667781;
+  --slate-600: #3b4a54;
+  --slate-700: #2a3942;
+  --slate-800: #222e35;
+  --slate-850: #202c33;
+  --slate-900: #111b21;
+  --slate-950: #0b141a;
+  --slate-955: #0b141a;
+
+  --bg-gradient: radial-gradient(circle at 10% 20%, rgba(17, 27, 33, 0.96) 0%, rgba(11, 20, 26, 0.99) 90%);
+  --glass-bg: #111b21;
+  --glass-border: #222e35;
+  --glass-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
 }
 
 @theme {
-  /* ─── Brand: Primary Blue/Indigo ─────────────────────────── */
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  /* ─── Brand: WhatsApp Green/Teal ─────────────────────────── */
+  --color-brand-50:  #e7fce3;
+  --color-brand-100: #d9fdd3;
+  --color-brand-200: #86efac;
+  --color-brand-300: #4ade80;
+  --color-brand-400: #25d366;
+  --color-brand-500: #00a884;
+  --color-brand-600: #008069;
+  --color-brand-700: #017561;
 
   /* ─── Slate: Dynamic variables for themes ───────────────── */
   --color-slate-50:  var(--slate-50);
@@ -70,17 +70,17 @@
   --color-slate-950: var(--slate-950);
   --color-slate-955: var(--slate-955);
 
-  /* ─── Secondary/Accent: Violet/Purple ─────────────────────── */
-  --color-sky-300:  #c4b5fd;
-  --color-sky-400:  #a78bfa;
-  --color-sky-500:  #8b5cf6;
+  /* ─── Secondary/Accent: WhatsApp Read-Tick Blue ────────────── */
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #53bdeb;
+  --color-sky-500: #34b7f1;
 
-  /* ─── Emerald: Muted Green ────────────────────────────────────── */
-  --color-emerald-300: #a7f3d0;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-950: #064e3b;
+  /* ─── Emerald: WhatsApp Green ─────────────────────────────────── */
+  --color-emerald-300: #86efac;
+  --color-emerald-400: #25d366;
+  --color-emerald-500: #00a884;
+  --color-emerald-600: #008069;
+  --color-emerald-950: #00382d;
 
   /* ─── Rose/Red stays standard crimson/rose ────────────────────── */
   --color-rose-400:  #fb7185;
@@ -127,9 +127,9 @@ h1, h2, h3, h4, h5, h6 {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass-hover:hover {
-  border-color: rgba(59, 130, 246, 0.4);
+  border-color: rgba(0, 168, 132, 0.45);
   background: var(--glass-bg);
-  box-shadow: 0 8px 25px -4px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 8px 25px -4px rgba(0, 168, 132, 0.14);
   transform: translateY(-1px);
 }
 
@@ -177,13 +177,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Selection highlight ───────────────────────────────────── */
 ::selection {
-  background: rgba(59, 130, 246, 0.25);
-  color: #2563eb;
+  background: rgba(0, 168, 132, 0.25);
+  color: #008069;
 }
 
 /* ─── Focus outlines ────────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline: 2px solid rgba(0, 168, 132, 0.65);
   outline-offset: 2px;
 }
 

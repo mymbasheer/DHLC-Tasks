@@ -59,8 +59,10 @@ export interface Comment {
 export interface TransferLog {
   fromId: string;
   fromName: string;
+  fromType?: 'personal' | 'group';
   toId: string;
   toName: string;
+  toType?: 'personal' | 'group';
   timestamp: string;
   reason?: string;
 }

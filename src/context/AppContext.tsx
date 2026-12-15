@@ -159,7 +159,7 @@ export interface AppContextType {
   cancelVoiceRecord: () => void;
   handleCommentImageUpload: (file: File) => Promise<void>;
   addComment: () => Promise<void>;
-  transferTask: (newAssigneeId: string, reason?: string, explicitTask?: Task) => Promise<void>;
+  transferTask: (target: { type: 'personal' | 'group'; id: string } | string, reason?: string, explicitTask?: Task) => Promise<void>;
   updateTaskStatus: (task: Task, status: string) => Promise<void>;
   markTaskAsRead: (task: Task) => Promise<void>;
   hasUnreadComments: (task: Task) => boolean;
@@ -1443,38 +1443,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const transferTask = async (newAssigneeId: string, reason = '', explicitTask?: Task) => {
+  const transferTask = async (
+    target: { type: 'personal' | 'group'; id: string } | string,
+    reason = '',
+    explicitTask?: Task
+  ) => {
     const targetTask = explicitTask || currentDetailTask;
-    if (!targetTask || !newAssigneeId) return;
+    if (!targetTask) return;
+
+    const normalized = typeof target === 'string'
+      ? { type: 'personal' as const, id: target }
+      : target;
+    if (!normalized?.id) return;
+
     try {
-      const assignee = usersList.find(u => u.uid === newAssigneeId);
-      let assigneeName = 'Admin';
-      if (assignee) {
-        assigneeName = assignee.name;
+      const isCurrentlyGroup =
+        targetTask.assignmentType === 'group' ||
+        (Boolean(targetTask.assignedDepartmentId) && !targetTask.assignedTo);
+      const fromType: 'personal' | 'group' = isCurrentlyGroup ? 'group' : 'personal';
+      const fromId = isCurrentlyGroup
+        ? (targetTask.assignedDepartmentId || '')
+        : (targetTask.assignedTo || '');
+      const fromName = isCurrentlyGroup
+        ? (targetTask.assignedDepartmentName || 'Unassigned Group')
+        : (targetTask.assignedToName || 'Unassigned');
+      const fromLabel = isCurrentlyGroup ? '🏢 ' + fromName : '👤 ' + fromName;
+
+      let toName: string;
+      let toLabel: string;
+      if (normalized.type === 'group') {
+        const dept = departmentsList.find(d => d.departmentId === normalized.id);
+        toName = dept ? dept.departmentName : 'Unknown Group';
+        toLabel = '🏢 ' + toName;
+      } else {
+        const assignee = usersList.find(u => u.uid === normalized.id);
+        toName = assignee ? assignee.name : 'Unknown User';
+        toLabel = '👤 ' + toName;
       }
 
+      if (fromType === normalized.type && fromId === normalized.id) return;
+
       const nowIso = new Date().toISOString();
-      const transferLogs = targetTask.transferHistory || [];
-      transferLogs.push({
-        fromId: targetTask.assignedTo,
-        fromName: targetTask.assignedToName || 'Unassigned',
-        toId: newAssigneeId,
-        toName: assigneeName,
-        timestamp: nowIso,
-        reason: reason || ''
-      });
+      const transferLogs = [
+        ...(targetTask.transferHistory || []),
+        {
+          fromId,
+          fromName,
+          fromType,
+          toId: normalized.id,
+          toName,
+          toType: normalized.type,
+          timestamp: nowIso,
+          reason: reason || ''
+        }
+      ];
 
       // Post system comment to notify task creator/admin
-      const comments = targetTask.comments || [];
       const systemComment = {
         commentId: 'comm_sys_' + Math.random().toString(36).substr(2, 9),
         authorId: user?.uid || 'system',
         authorName: user?.displayName || user?.name || 'System Log',
         authorRole: userRole || 'System',
-        text: `Task transferred from ${targetTask.assignedToName || 'Unassigned'} to ${assigneeName}. Reason: ${reason || 'Direct Assignment/Transfer'}`,
+        text: `Task transferred from ${fromLabel} to ${toLabel}. Reason: ${reason || 'Direct Assignment/Transfer'}`,
         createdAt: nowIso
       };
-      comments.push(systemComment);
+      const comments = [...(targetTask.comments || []), systemComment];
 
       const auditLog = {
         logId: 'log_' + Math.random().toString(36).substr(2, 9),
@@ -1482,25 +1515,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         actorId: user?.uid || 'system',
         actorName: user?.displayName || user?.name || 'System',
         action: 'Task Transferred / Reassigned',
-        details: `Reassigned from ${targetTask.assignedToName || 'Unassigned'} to ${assigneeName}. Reason: ${reason || 'Direct Transfer'}`
+        details: 'Reassigned from ' + fromLabel + ' to ' + toLabel + '. Reason: ' + (reason || 'Direct Transfer')
       };
       const auditTrail = [...(targetTask.auditTrail || []), auditLog];
 
+      const assignmentFields = normalized.type === 'group'
+        ? {
+            assignmentType: 'group' as const,
+            assignedDepartmentId: normalized.id,
+            assignedDepartmentName: toName,
+            assignedTo: '',
+            assignedToName: ''
+          }
+        : {
+            assignmentType: 'personal' as const,
+            assignedTo: normalized.id,
+            assignedToName: toName,
+            assignedDepartmentId: '',
+            assignedDepartmentName: ''
+          };
+
       const payload = {
-        assignedTo: newAssigneeId,
-        assignedToName: assigneeName,
+        ...assignmentFields,
         transferHistory: transferLogs,
         comments,
         auditTrail,
         updatedAt: nowIso
       };
 
-      const updatedTask = { ...targetTask, ...payload };
-      setMyTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      const updatedTask: Task = { ...targetTask, ...payload };
+
       setMasterTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      setCreatedTasks(prev => prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t));
+      if (activeDetailTask?.taskId === updatedTask.taskId) {
+        setActiveDetailTask(updatedTask);
+      }
+
+      const activeUid = impersonatedUserUid || user?.uid;
+      const userDeptIds: string[] = user?.departmentIds && user.departmentIds.length > 0
+        ? user.departmentIds
+        : (user?.departmentId ? [user.departmentId] : []);
+      const stillBelongsToActiveUser =
+        (Boolean(activeUid) && updatedTask.assignedTo === activeUid) ||
+        (Boolean(updatedTask.assignedDepartmentId) && userDeptIds.includes(updatedTask.assignedDepartmentId!));
+
+      setMyTasks(prev => {
+        if (stillBelongsToActiveUser) {
+          const exists = prev.some(t => t.taskId === updatedTask.taskId);
+          return exists
+            ? prev.map(t => t.taskId === updatedTask.taskId ? updatedTask : t)
+            : [updatedTask, ...prev];
+        }
+        return prev.filter(t => t.taskId !== updatedTask.taskId);
+      });
 
       await syncEngine.mutate('TRANSFER_TASK', targetTask, payload);
-      showToast(`Task transferred to ${assigneeName}`, 'success');
+      showToast('Task transferred to ' + toLabel, 'success');
     } catch (err) {
       console.error(err);
       showToast('Failed to transfer task', 'error');

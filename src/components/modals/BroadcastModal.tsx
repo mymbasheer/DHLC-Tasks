@@ -50,7 +50,7 @@ export const BroadcastModal: React.FC = () => {
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-2xl relative space-y-5 text-left">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-lg">
+            <div className="w-10 h-10 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-lg">
               📢
             </div>
             <div>

@@ -133,6 +133,28 @@ exports.onTaskUpdated = functions.firestore
       }
     }
 
+    // Check if assignment changed (task transferred)
+    if (before.assignedTo !== after.assignedTo || before.assignedDepartmentId !== after.assignedDepartmentId) {
+      const transferPayload = {
+        notification: {
+          title: `Task Transferred: ${after.taskTitle || "Task"}`,
+          body: after.assignedTo
+            ? `A task has been transferred to you.`
+            : `A task has been transferred to ${after.assignedDepartmentName || "your group"}.`,
+        },
+        data: {
+          taskId,
+          type: "task_transfer",
+        },
+      };
+
+      if (after.assignedTo) {
+        await notifyUser(after.assignedTo, transferPayload);
+      } else if (after.assignedDepartmentId) {
+        await notifyDepartment(after.assignedDepartmentId, after.createdBy, transferPayload);
+      }
+    }
+
     // Check if status changed
     if (before.status !== after.status) {
       if (after.createdBy && after.createdBy !== after.assignedTo) {

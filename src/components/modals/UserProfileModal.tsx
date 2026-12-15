@@ -26,7 +26,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-6 space-y-5 text-left shadow-2xl overflow-y-auto max-h-[90vh]">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
               {user.name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -113,7 +113,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
             {p.canExportReports && <span className="bg-slate-950 border border-slate-800 text-emerald-400 px-2 py-1 rounded-lg">Export CSV</span>}
             {p.canViewMap && <span className="bg-slate-950 border border-slate-800 text-cyan-400 px-2 py-1 rounded-lg">Location Map</span>}
             {p.canDeleteTasks && <span className="bg-slate-950 border border-slate-800 text-rose-400 px-2 py-1 rounded-lg">Delete Tasks</span>}
-            {p.canBroadcast && <span className="bg-slate-950 border border-slate-800 text-purple-400 px-2 py-1 rounded-lg">Broadcast</span>}
+            {p.canBroadcast && <span className="bg-slate-950 border border-slate-800 text-brand-400 px-2 py-1 rounded-lg">Broadcast</span>}
           </div>
         </div>
 

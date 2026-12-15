@@ -27,8 +27,8 @@ export default defineConfig({
         name: 'DHLC Tasks',
         short_name: 'DHLC Tasks',
         description: 'DHLC Tasks Management.',
-        theme_color: '#3b82f6',
-        background_color: '#0b1329',
+        theme_color: '#008069',
+        background_color: '#0b141a',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

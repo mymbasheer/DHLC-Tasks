@@ -78,13 +78,13 @@ export const InstallPrompt: React.FC = () => {
         {/* iOS manual setup step-by-step modal */}
         {showIOSSteps ? (
           <div className="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl relative"
-            style={{ background: 'linear-gradient(135deg, #0f1b3d 0%, #1e3a8a 50%, #0f1b3d 100%)', border: '1px solid rgba(96,165,250,0.3)' }}
+            style={{ background: 'linear-gradient(135deg, #0b141a 0%, #005c4b 50%, #111b21 100%)', border: '1px solid rgba(0,168,132,0.35)' }}
           >
             <div className="p-6 space-y-5 text-left">
               <div className="text-center space-y-1">
                 <div className="text-4xl mb-2">📲</div>
                 <h3 className="text-lg font-bold text-white">Add to Home Screen</h3>
-                <p className="text-xs text-blue-200">Follow these steps to install DHLC Tasks on your iPhone / iPad</p>
+                <p className="text-xs text-emerald-200">Follow these steps to install DHLC Tasks on your iPhone / iPad</p>
               </div>
               <div className="space-y-3">
                 {[
@@ -96,13 +96,13 @@ export const InstallPrompt: React.FC = () => {
                     <span className="text-xl leading-none mt-0.5">{step.icon}</span>
                     <div>
                       <p className="text-sm font-semibold text-white">{step.text}</p>
-                      <p className="text-xs text-blue-200">{step.sub}</p>
+                      <p className="text-xs text-emerald-200">{step.sub}</p>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="flex justify-center">
-                <div className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs text-blue-300 animate-pulse" style={{ background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.3)' }}>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs text-emerald-300 animate-pulse" style={{ background: 'rgba(0,168,132,0.15)', border: '1px solid rgba(0,168,132,0.35)' }}>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                   </svg>
@@ -112,7 +112,7 @@ export const InstallPrompt: React.FC = () => {
               <button
                 onClick={() => { setShowIOSSteps(false); handleDismiss(); }}
                 className="w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:brightness-110 cursor-pointer text-center"
-                style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
+                style={{ background: 'linear-gradient(135deg, #00a884, #008069)', boxShadow: '0 4px 15px rgba(0,168,132,0.4)' }}
               >
                 Got it!
               </button>
@@ -122,13 +122,13 @@ export const InstallPrompt: React.FC = () => {
           <div
             className="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden"
             style={{
-              background: 'linear-gradient(135deg, #0f1b3d 0%, #1a3a8f 50%, #0f172a 100%)',
-              border: '1px solid rgba(96,165,250,0.35)',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7), 0 0 0 1px rgba(96,165,250,0.1), inset 0 1px 0 rgba(255,255,255,0.08)',
+              background: 'linear-gradient(135deg, #0b141a 0%, #005c4b 50%, #111b21 100%)',
+              border: '1px solid rgba(0,168,132,0.35)',
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,168,132,0.1), inset 0 1px 0 rgba(255,255,255,0.08)',
             }}
           >
             {/* Glow strip */}
-            <div className="h-0.5 w-full" style={{ background: 'linear-gradient(90deg, transparent, #60a5fa, #a78bfa, transparent)' }} />
+            <div className="h-0.5 w-full" style={{ background: 'linear-gradient(90deg, transparent, #25d366, #00a884, transparent)' }} />
 
             <div className="p-6 text-center space-y-4">
               <div className="flex justify-end -mt-2 -mr-2">
@@ -150,7 +150,7 @@ export const InstallPrompt: React.FC = () => {
               {/* Text */}
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-white">Install DHLC Tasks</h3>
-                <p className="text-xs text-blue-200 leading-relaxed px-4">
+                <p className="text-xs text-emerald-200 leading-relaxed px-4">
                   {platform === 'ios'
                     ? 'Add DHLC Tasks to your Home Screen for full offline support and premium features.'
                     : 'Install DHLC Tasks app for fast offline access and native-like performance.'}
@@ -163,7 +163,7 @@ export const InstallPrompt: React.FC = () => {
                   <button
                     onClick={() => setShowIOSSteps(true)}
                     className="w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:brightness-110 active:scale-95 cursor-pointer shadow-lg"
-                    style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', boxShadow: '0 4px 15px rgba(59,130,246,0.4)' }}
+                    style={{ background: 'linear-gradient(135deg, #00a884, #008069)', boxShadow: '0 4px 15px rgba(0,168,132,0.4)' }}
                   >
                     Show me how →
                   </button>
@@ -172,7 +172,7 @@ export const InstallPrompt: React.FC = () => {
                     onClick={handleInstall}
                     disabled={installing}
                     className="w-full py-3 rounded-2xl text-sm font-bold text-white transition-all hover:brightness-110 active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
-                    style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', boxShadow: '0 4px 15px rgba(59,130,246,0.4)' }}
+                    style={{ background: 'linear-gradient(135deg, #00a884, #008069)', boxShadow: '0 4px 15px rgba(0,168,132,0.4)' }}
                   >
                     {installing ? (
                       <>

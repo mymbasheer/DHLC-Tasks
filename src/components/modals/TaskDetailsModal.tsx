@@ -50,6 +50,7 @@ export const TaskDetailsModal: React.FC = () => {
 
   const [showInlineReply, setShowInlineReply] = useState(false);
 
+  const [transferTargetType, setTransferTargetType] = useState<'personal' | 'group'>('personal');
   const [selectedAssignee, setSelectedAssignee] = useState('');
   const [transferReason, setTransferReason] = useState('');
   const [transferReasonType, setTransferReasonType] = useState<'text' | 'voice'>('text');
@@ -336,7 +337,7 @@ export const TaskDetailsModal: React.FC = () => {
     if (!selectedAssignee) return;
     // Reason is optional — combine text + voice url in reason string or pass separately
     const finalReason = transferReasonType === 'voice' ? (transferVoiceUrl ? '[Voice Reason]' : '') : transferReason;
-    await transferTask(selectedAssignee, finalReason);
+    await transferTask({ type: transferTargetType, id: selectedAssignee }, finalReason);
     setSelectedAssignee('');
     setTransferReason('');
     setTransferVoiceUrl('');
@@ -671,20 +672,62 @@ export const TaskDetailsModal: React.FC = () => {
                 <div className="bg-slate-955/40 p-4 border border-slate-800 rounded-xl space-y-3">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">🔀 Transfer Task</h4>
                   <div className="space-y-3">
-                    <select
-                      value={selectedAssignee}
-                      onChange={(e) => setSelectedAssignee(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-2 text-xs text-slate-300 focus:outline-none focus:border-brand-500"
-                    >
-                      <option value="">-- Select User --</option>
-                      {usersList
-                        .filter(u => u.uid !== currentDetailTask.assignedTo && u.role !== 'Pending')
-                        .map((u) => (
-                          <option key={u.uid} value={u.uid}>
-                            {u.name}
-                          </option>
-                        ))}
-                    </select>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => { setTransferTargetType('personal'); setSelectedAssignee(''); }}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          transferTargetType === 'personal'
+                            ? 'bg-brand-600 border-brand-500 text-white shadow-sm'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                        }`}
+                      >
+                        👤 Transfer to User
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setTransferTargetType('group'); setSelectedAssignee(''); }}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          transferTargetType === 'group'
+                            ? 'bg-emerald-600 border-emerald-500 text-white shadow-sm'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                        }`}
+                      >
+                        🏢 Transfer to Group
+                      </button>
+                    </div>
+
+                    {transferTargetType === 'personal' ? (
+                      <select
+                        value={selectedAssignee}
+                        onChange={(e) => setSelectedAssignee(e.target.value)}
+                        className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-2 text-xs text-slate-300 focus:outline-none focus:border-brand-500"
+                      >
+                        <option value="">-- Select User --</option>
+                        {usersList
+                          .filter(u => u.uid !== currentDetailTask.assignedTo && u.role !== 'Pending')
+                          .map((u) => (
+                            <option key={u.uid} value={u.uid}>
+                              {u.name}
+                            </option>
+                          ))}
+                      </select>
+                    ) : (
+                      <select
+                        value={selectedAssignee}
+                        onChange={(e) => setSelectedAssignee(e.target.value)}
+                        className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500"
+                      >
+                        <option value="">-- Select Group / Department --</option>
+                        {departmentsList
+                          .filter(d => d.departmentId !== currentDetailTask.assignedDepartmentId)
+                          .map((d) => (
+                            <option key={d.departmentId} value={d.departmentId}>
+                              🏢 {d.departmentName}
+                            </option>
+                          ))}
+                      </select>
+                    )}
 
                     {selectedAssignee && (
                       <>

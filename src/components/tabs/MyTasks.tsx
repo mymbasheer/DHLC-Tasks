@@ -87,9 +87,17 @@ export const MyTasks: React.FC = () => {
     return Array.from(map.values()).filter(g => g.tasks.length > 0);
   })();
 
-  const handleReassign = async (task: any, newAssigneeId: string) => {
-    if (!newAssigneeId || newAssigneeId === task.assignedTo) return;
-    await transferTask(newAssigneeId, 'Inline Reassigned from Task List', task);
+  const handleReassign = async (task: any, encodedTarget: string) => {
+    if (!encodedTarget) return;
+    const [type, id] = encodedTarget.split(':') as ['personal' | 'group', string];
+    if (!id) return;
+    if (
+      (type === 'personal' && task.assignedTo === id && !task.assignedDepartmentId) ||
+      (type === 'group' && task.assignedDepartmentId === id && !task.assignedTo)
+    ) {
+      return;
+    }
+    await transferTask({ type, id }, 'Inline Reassigned from Task List', task);
   };
 
   const handleFollowUp = async (task: any, newDateStr: string) => {
@@ -114,6 +122,9 @@ export const MyTasks: React.FC = () => {
     const imageUrl = firstComment?.imageUrl || '';
 
     const isGroupTask = task.assignmentType === 'group' || (Boolean(task.assignedDepartmentId) && !task.assignedTo);
+    const currentTargetValue = isGroupTask
+      ? (task.assignedDepartmentId ? 'group:' + task.assignedDepartmentId : '')
+      : (task.assignedTo ? 'personal:' + task.assignedTo : '');
 
     // Follow-up messages = comments after the first (added by admin/owner after task creation)
     const followUpComments = allComments.slice(1).filter((c: any) => c.authorId !== task.assignedTo);
@@ -225,24 +236,31 @@ export const MyTasks: React.FC = () => {
         </div>
 
         {/* Inline Assignment & Follow-up Controls */}
-        <div className={`border-t border-slate-900 pt-3 grid grid-cols-1 ${isGroupTask ? '' : 'sm:grid-cols-2'} gap-3 text-left text-xs`}>
-          {!isGroupTask && (
-            <div>
-              <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reassign Task</label>
-              <select
-                value={task.assignedTo || ''}
-                onChange={(e) => handleReassign(task, e.target.value)}
-                className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
-              >
-                <option value="">-- Choose User --</option>
-                {assignableUsers.map((u: any) => (
-                  <option key={u.uid} value={u.uid}>
-                    {u.name}
+        <div className="border-t border-slate-900 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs">
+          <div>
+            <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reassign / Transfer</label>
+            <select
+              value={currentTargetValue}
+              onChange={(e) => handleReassign(task, e.target.value)}
+              className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
+            >
+              <option value="">-- Choose User or Group --</option>
+              <optgroup label="🏢 Groups (Departments)">
+                {departmentsList.map((d: any) => (
+                  <option key={d.departmentId} value={'group:' + d.departmentId}>
+                    🏢 {d.departmentName}
                   </option>
                 ))}
-              </select>
-            </div>
-          )}
+              </optgroup>
+              <optgroup label="👤 Users (Personnel)">
+                {assignableUsers.map((u: any) => (
+                  <option key={u.uid} value={'personal:' + u.uid}>
+                    👤 {u.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
 
           <div>
             <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-500 mb-1">Follow-up / Move Date</label>
@@ -346,7 +364,7 @@ export const MyTasks: React.FC = () => {
           {userRole === 'Admin' && (
             <button
               onClick={() => setShowBroadcastModal(true)}
-              className="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-indigo-600/20 flex items-center space-x-1.5"
+              className="px-3.5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-lg shadow-teal-600/20 flex items-center space-x-1.5"
               title="Send Broadcast Announcement"
             >
               <span>📢 Broadcast</span>
