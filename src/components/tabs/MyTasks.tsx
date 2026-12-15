@@ -242,7 +242,7 @@ export const MyTasks: React.FC = () => {
             <select
               value={currentTargetValue}
               onChange={(e) => handleReassign(task, e.target.value)}
-              className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
             >
               <option value="">-- Choose User or Group --</option>
               <optgroup label="🏢 Groups (Departments)">
@@ -268,7 +268,7 @@ export const MyTasks: React.FC = () => {
               type="date"
               value={task.dateKey || ''}
               onChange={(e) => handleFollowUp(task, e.target.value)}
-              className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500 font-mono"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500 font-mono"
             />
           </div>
         </div>
@@ -281,7 +281,7 @@ export const MyTasks: React.FC = () => {
               task.status === 'Completed'
                 ? 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30'
                 : task.status === 'In_Progress'
-                ? 'bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 border border-blue-500/30'
+                ? 'bg-sky-600/20 text-sky-400 hover:bg-sky-600/30 border border-sky-500/30'
                 : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
             }`}
           >
@@ -400,7 +400,7 @@ export const MyTasks: React.FC = () => {
             onClick={() => setActiveStatsFilter('In_Progress')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeStatsFilter === 'In_Progress'
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-sky-600 text-white shadow-sm'
                 : 'bg-slate-900 text-slate-400 hover:text-slate-200'
             }`}
           >

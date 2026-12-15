@@ -115,7 +115,7 @@ export const Performance: React.FC = () => {
           {userRole === 'Admin' && (
             <button
               onClick={resetPerformanceLeaderboard}
-              className="px-3 py-1.5 bg-rose-900/30 border border-rose-800/40 text-rose-350 hover:bg-rose-900/50 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-rose-900/30 border border-rose-800/40 text-rose-300 hover:bg-rose-900/50 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
             >
               Reset Analytics
             </button>
@@ -132,7 +132,7 @@ export const Performance: React.FC = () => {
       {/* Filter Controls Card */}
       <div className="glass p-5 rounded-xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center space-x-2 bg-slate-950 p-1 rounded-xl border border-slate-850 text-xs">
+          <div className="flex items-center space-x-2 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
             <button
               onClick={() => setTimeframe('monthly')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
@@ -156,7 +156,7 @@ export const Performance: React.FC = () => {
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="bg-slate-950 border border-slate-850 rounded-xl p-2 text-slate-200 font-semibold focus:outline-none"
+                className="bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-200 font-semibold focus:outline-none"
               >
                 {months.map((m, idx) => (
                   <option key={m} value={idx}>{m}</option>
@@ -167,7 +167,7 @@ export const Performance: React.FC = () => {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-slate-950 border border-slate-850 rounded-xl p-2 text-slate-200 font-semibold focus:outline-none"
+              className="bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-200 font-semibold focus:outline-none"
             >
               {years.map(y => (
                 <option key={y} value={y}>{y}</option>
@@ -190,7 +190,7 @@ export const Performance: React.FC = () => {
 
       {/* Departmental Productivity Comparison Grid */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-350 uppercase tracking-wider">🏢 Department Productivity Breakdown</h3>
+        <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider">🏢 Department Productivity Breakdown</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {departmentStats.map(dept => (
             <div key={dept.departmentId} className="glass p-4 rounded-xl space-y-2 border border-slate-800">
@@ -217,14 +217,14 @@ export const Performance: React.FC = () => {
 
       {/* Leaderboard Ranking Table */}
       <div className="glass rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-850 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">🏆 Personnel Leaderboard</h3>
           <input
             type="text"
             placeholder="Search personnel..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-slate-950 border border-slate-850 rounded-lg px-3 py-1 text-xs text-slate-200 focus:outline-none"
+            className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1 text-xs text-slate-200 focus:outline-none"
           />
         </div>
         <div className="overflow-x-auto">

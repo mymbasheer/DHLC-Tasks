@@ -270,7 +270,7 @@ export const CreatedTasks: React.FC = () => {
 
         <div className="border-t border-slate-900 pt-3 space-y-3 text-left">
           {taskMessage && (
-            <p className="text-sm text-slate-350 bg-slate-950/30 rounded-xl p-3 border border-slate-900 leading-relaxed truncate max-h-16">
+            <p className="text-sm text-slate-300 bg-slate-950/30 rounded-xl p-3 border border-slate-900 leading-relaxed truncate max-h-16">
               {taskMessage}
             </p>
           )}
@@ -303,7 +303,7 @@ export const CreatedTasks: React.FC = () => {
           <select
             value={currentTargetValue}
             onChange={(e) => handleReassign(task, e.target.value)}
-            className="w-full bg-slate-955 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
+            className="w-full bg-slate-950 border border-slate-850 rounded-lg px-2.5 py-1.5 text-slate-300 text-xs focus:outline-none focus:border-brand-500"
           >
             <option value="">-- Choose User or Group --</option>
             <optgroup label="🏢 Groups (Departments)">
@@ -327,7 +327,7 @@ export const CreatedTasks: React.FC = () => {
           <button onClick={() => openTaskDetails && openTaskDetails(task)} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-medium transition-colors cursor-pointer">
             View & Edit Details
           </button>
-          <button onClick={() => deleteTask && deleteTask(task.taskId)} className="px-3 py-1.5 bg-rose-900/40 hover:bg-rose-900/60 text-rose-350 rounded-lg font-medium transition-colors cursor-pointer border border-rose-900/30">
+          <button onClick={() => deleteTask && deleteTask(task.taskId)} className="px-3 py-1.5 bg-rose-900/40 hover:bg-rose-900/60 text-rose-300 rounded-lg font-medium transition-colors cursor-pointer border border-rose-900/30">
             Delete Task
           </button>
         </div>
@@ -359,7 +359,7 @@ export const CreatedTasks: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           {/* Admin Scope Toggle */}
           {isAdmin && (
-            <div className="flex items-center bg-slate-955 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setAdminScope('all')}
@@ -545,11 +545,11 @@ export const CreatedTasks: React.FC = () => {
         <div
           onClick={() => setActiveStatsFilter('In_Progress')}
           className={`p-3 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-            activeStatsFilter === 'In_Progress' ? 'bg-blue-600/20 border-blue-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
+            activeStatsFilter === 'In_Progress' ? 'bg-sky-600/20 border-sky-500 shadow-lg' : 'glass border-slate-800 hover:border-slate-700'
           }`}
         >
-          <span className="text-[10px] sm:text-xs text-blue-400 font-medium block">In Progress</span>
-          <span className="text-lg sm:text-2xl font-bold text-blue-300 mt-1 block">
+          <span className="text-[10px] sm:text-xs text-sky-400 font-medium block">In Progress</span>
+          <span className="text-lg sm:text-2xl font-bold text-sky-300 mt-1 block">
             {baseTasks.filter(t => t.status === 'In_Progress').length}
           </span>
         </div>

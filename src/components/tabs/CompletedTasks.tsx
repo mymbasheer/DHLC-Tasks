@@ -172,7 +172,7 @@ export const CompletedTasks: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           {/* Admin Scope Toggle */}
           {isAdmin && (
-            <div className="flex items-center bg-slate-955 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setAdminScope('all')}

@@ -154,7 +154,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-slate-955 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-400 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-400 focus:outline-none focus:border-brand-500"
             />
             <label className="block text-[10px] text-slate-500 uppercase font-semibold">Mobile / WhatsApp No</label>
             <input
@@ -277,7 +277,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
             {perms.canCreateTasks && <span className="bg-slate-950 border border-slate-800 text-[9px] text-slate-300 px-1.5 py-0.5 rounded">Create Tasks</span>}
             {perms.canManageUsers && <span className="bg-slate-950 border border-slate-800 text-[9px] text-brand-400 px-1.5 py-0.5 rounded">Manage Users</span>}
             {perms.canViewReports && <span className="bg-slate-950 border border-slate-800 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded">Reports</span>}
-            {perms.canViewMap && <span className="bg-slate-950 border border-slate-800 text-[9px] text-cyan-400 px-1.5 py-0.5 rounded">Map</span>}
+            {perms.canViewMap && <span className="bg-slate-950 border border-slate-800 text-[9px] text-teal-400 px-1.5 py-0.5 rounded">Map</span>}
             {perms.canDeleteTasks && <span className="bg-slate-950 border border-slate-800 text-[9px] text-rose-400 px-1.5 py-0.5 rounded">Delete Tasks</span>}
           </div>
         )}
@@ -310,7 +310,7 @@ const PersonnelCard: React.FC<PersonnelCardProps> = ({ personnel, onViewProfile 
             </button>
             <button
               onClick={() => toggleUserStatus(personnel.uid, personnel.status)}
-              className="px-3 py-2 bg-slate-800 hover:bg-slate-750 text-slate-350 rounded-xl text-xs font-semibold transition-all cursor-pointer text-center whitespace-nowrap"
+              className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all cursor-pointer text-center whitespace-nowrap"
             >
               {personnel.status === 'Suspended' ? 'Activate' : 'Suspend'}
             </button>
@@ -807,8 +807,8 @@ export const Invitations: React.FC = () => {
 
       {/* Interactive Department Personnel & Client View Modal */}
       {activeDeptModal && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-955/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-2xl p-6 space-y-5 text-left shadow-2xl max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-6 space-y-5 text-left shadow-2xl max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-100 flex items-center gap-2 font-sans">
@@ -902,7 +902,7 @@ export const Invitations: React.FC = () => {
                         return uDepts.includes(activeDeptModal.departmentId);
                       })
                       .map(u => (
-                        <div key={u.uid} className="bg-slate-950 p-3 rounded-xl border border-slate-850 flex items-center justify-between">
+                        <div key={u.uid} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                           <div>
                             <h4 className="font-bold text-slate-200 text-xs">{u.name}</h4>
                             <p className="text-[10px] text-slate-400">{u.email}</p>
@@ -997,7 +997,7 @@ export const Invitations: React.FC = () => {
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Department Client Directory</h4>
                   <div className="space-y-2">
                     {(activeDeptModal.clients || []).map(client => (
-                      <div key={client.clientId} className="bg-slate-950 p-3 rounded-xl border border-slate-850 flex items-center justify-between">
+                      <div key={client.clientId} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                         <div>
                           <h4 className="font-bold text-slate-200 text-xs flex items-center gap-1.5">
                             <span>👤 {client.name}</span>

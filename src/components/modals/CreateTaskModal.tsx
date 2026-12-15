@@ -190,7 +190,7 @@ export const CreateTaskModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-955/80 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-2 sm:p-4 flex items-center justify-center">
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-xl shadow-2xl relative flex flex-col max-h-[92vh] text-left">
         {/* Sticky Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md rounded-t-3xl">

@@ -22,7 +22,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
   const p = user.permissions || {};
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-955/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-6 space-y-5 text-left shadow-2xl overflow-y-auto max-h-[90vh]">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
             </div>
             <div className="bg-slate-950 p-3 rounded-xl border border-slate-850">
               <span className="text-[10px] text-slate-500 block uppercase font-semibold">Suspended</span>
-              <span className="text-lg font-bold text-blue-400">{suspendedTasks.length}</span>
+              <span className="text-lg font-bold text-sky-400">{suspendedTasks.length}</span>
             </div>
           </div>
         </div>
@@ -111,7 +111,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ user, tasks,
             {p.canManageDepartments && <span className="bg-slate-950 border border-slate-800 text-brand-400 px-2 py-1 rounded-lg">Manage Depts</span>}
             {p.canViewReports && <span className="bg-slate-950 border border-slate-800 text-emerald-400 px-2 py-1 rounded-lg">Reports Desk</span>}
             {p.canExportReports && <span className="bg-slate-950 border border-slate-800 text-emerald-400 px-2 py-1 rounded-lg">Export CSV</span>}
-            {p.canViewMap && <span className="bg-slate-950 border border-slate-800 text-cyan-400 px-2 py-1 rounded-lg">Location Map</span>}
+            {p.canViewMap && <span className="bg-slate-950 border border-slate-800 text-teal-400 px-2 py-1 rounded-lg">Location Map</span>}
             {p.canDeleteTasks && <span className="bg-slate-950 border border-slate-800 text-rose-400 px-2 py-1 rounded-lg">Delete Tasks</span>}
             {p.canBroadcast && <span className="bg-slate-950 border border-slate-800 text-brand-400 px-2 py-1 rounded-lg">Broadcast</span>}
           </div>

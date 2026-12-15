@@ -155,7 +155,7 @@ export const Reports: React.FC = () => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-750 text-slate-200 font-bold rounded-xl text-xs transition-colors flex items-center space-x-1.5 shadow-md cursor-pointer"
+            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs transition-colors flex items-center space-x-1.5 shadow-md cursor-pointer"
           >
             <span>📥 Export CSV</span>
           </button>
@@ -197,7 +197,7 @@ export const Reports: React.FC = () => {
             <button
               type="button"
               onClick={() => setReportFilters({ ...reportFilters, status: 'In_Progress' })}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${reportFilters.status === 'In_Progress' ? 'bg-blue-500 text-white font-black shadow' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'}`}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${reportFilters.status === 'In_Progress' ? 'bg-sky-500 text-white font-black shadow' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'}`}
             >
               🔄 In Progress
             </button>
@@ -228,7 +228,7 @@ export const Reports: React.FC = () => {
               type="date"
               value={reportFilters.dateFrom}
               onChange={(e) => setReportFilters({ ...reportFilters, dateFrom: e.target.value })}
-              className="w-full bg-slate-955 border border-slate-855 rounded-lg p-2.5 text-slate-255 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-brand-500"
             />
           </div>
           
@@ -239,7 +239,7 @@ export const Reports: React.FC = () => {
               type="date"
               value={reportFilters.dateTo}
               onChange={(e) => setReportFilters({ ...reportFilters, dateTo: e.target.value })}
-              className="w-full bg-slate-955 border border-slate-855 rounded-lg p-2.5 text-slate-255 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-brand-500"
             />
           </div>
 
@@ -249,7 +249,7 @@ export const Reports: React.FC = () => {
             <select
               value={reportFilters.departmentId}
               onChange={(e) => setReportFilters({ ...reportFilters, departmentId: e.target.value })}
-              className="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-slate-255 focus:outline-none focus:border-emerald-500 font-semibold"
+              className="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-emerald-500 font-semibold"
             >
               <option value="">All Departments</option>
               {departmentsList.map((d) => (
@@ -264,7 +264,7 @@ export const Reports: React.FC = () => {
             <select
               value={reportFilters.assigneeId}
               onChange={(e) => setReportFilters({ ...reportFilters, assigneeId: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-855 rounded-lg p-2.5 text-slate-255 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-brand-500"
             >
               <option value="">All Personnel</option>
               {usersList.map((u) => (
@@ -279,7 +279,7 @@ export const Reports: React.FC = () => {
             <select
               value={reportFilters.status}
               onChange={(e) => setReportFilters({ ...reportFilters, status: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-855 rounded-lg p-2.5 text-slate-255 focus:outline-none focus:border-brand-500"
+              className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-brand-500"
             >
               <option value="">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -292,7 +292,7 @@ export const Reports: React.FC = () => {
         </div>
         
         <div className="flex justify-end pt-2">
-          <button onClick={handleResetFilters} className="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-250 rounded-lg text-xs font-semibold cursor-pointer">
+          <button onClick={handleResetFilters} className="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer">
             Reset Filters
           </button>
         </div>
@@ -314,7 +314,7 @@ export const Reports: React.FC = () => {
       <div className="space-y-6">
         {/* 1. Task Operations Report */}
         <div className="space-y-2">
-          <h3 className="text-sm font-bold text-slate-350 uppercase tracking-wider print:hidden">Task Operations Master Report</h3>
+          <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider print:hidden">Task Operations Master Report</h3>
           <div className="glass rounded-xl overflow-hidden print:border print:border-black print:bg-white print:shadow-none">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300 print:text-black print:border-collapse">
@@ -350,7 +350,7 @@ export const Reports: React.FC = () => {
                           </span>
                         </td>
                         <td className="p-3 hidden md:table-cell print:table-cell print:border print:border-black align-top">{task.urgency}</td>
-                        <td className="p-3 text-slate-455 font-mono hidden md:table-cell print:table-cell print:border print:border-black align-top">
+                        <td className="p-3 text-slate-400 font-mono hidden md:table-cell print:table-cell print:border print:border-black align-top">
                           {task.dueDate ? new Date(task.dueDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'None'}
                         </td>
                         <td className="p-3 hidden md:table-cell print:hidden align-top">
@@ -373,7 +373,7 @@ export const Reports: React.FC = () => {
                               onClick={() => {
                                 deleteTask(task.taskId);
                               }}
-                              className="p-1.5 bg-rose-600/10 hover:bg-rose-600 text-rose-455 hover:text-white rounded-lg transition-all cursor-pointer"
+                              className="p-1.5 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg transition-all cursor-pointer"
                               title="Delete Task"
                             >
                               🗑️

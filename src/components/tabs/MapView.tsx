@@ -90,7 +90,7 @@ export const MapView: React.FC = () => {
               </div>
 
               {loc && (
-                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 space-y-1.5 text-[11px]">
+                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 space-y-1.5 text-[11px]">
                   <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>GPS Signal ({locType})</span>
                     <span className="font-mono">{new Date(loc.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>

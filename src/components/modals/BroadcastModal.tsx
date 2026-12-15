@@ -46,7 +46,7 @@ export const BroadcastModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-955/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-2xl relative space-y-5 text-left">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2.5">
@@ -134,7 +134,7 @@ export const BroadcastModal: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="flex-1 py-3.5 border border-slate-800 hover:bg-slate-800 text-slate-350 font-bold rounded-2xl transition-all cursor-pointer text-center text-sm"
+            className="flex-1 py-3.5 border border-slate-800 hover:bg-slate-800 text-slate-300 font-bold rounded-2xl transition-all cursor-pointer text-center text-sm"
           >
             Cancel
           </button>

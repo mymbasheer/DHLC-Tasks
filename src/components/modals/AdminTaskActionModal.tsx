@@ -42,7 +42,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-955/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-lg p-6 space-y-5 text-left shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
@@ -77,7 +77,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
                 type="button"
                 onClick={() => setActionType('suspend')}
                 className={`py-2 px-3 rounded-xl font-bold border transition-all text-center cursor-pointer ${
-                  actionType === 'suspend' ? 'bg-blue-600/20 text-blue-400 border-blue-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  actionType === 'suspend' ? 'bg-sky-600/20 text-sky-400 border-sky-500/50 shadow' : 'bg-slate-900 border-slate-800 text-slate-400'
                 }`}
               >
                 ⏸️ Suspend
@@ -110,7 +110,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
 
           {actionType === 'suspend' && (
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-blue-400">Suspend Timeframe (Resume Date & Time)</label>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-sky-400">Suspend Timeframe (Resume Date & Time)</label>
               <input
                 type="datetime-local"
                 value={suspendUntilDate}
@@ -154,7 +154,7 @@ export const AdminTaskActionModal: React.FC<AdminTaskActionModalProps> = ({ task
               type="submit"
               disabled={submitting}
               className={`px-5 py-2 text-white font-bold rounded-xl shadow transition-all cursor-pointer ${
-                actionType === 'cancel' ? 'bg-rose-600 hover:bg-rose-500' : actionType === 'suspend' ? 'bg-blue-600 hover:bg-blue-500' : 'bg-amber-600 hover:bg-amber-500'
+                actionType === 'cancel' ? 'bg-rose-600 hover:bg-rose-500' : actionType === 'suspend' ? 'bg-sky-600 hover:bg-sky-500' : 'bg-amber-600 hover:bg-amber-500'
               }`}
             >
               {submitting ? 'Applying...' : 'Save & Submit Action'}

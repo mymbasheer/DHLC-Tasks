@@ -2416,7 +2416,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const taskStatusClass = (status: string) => {
     const classes: Record<string, string> = {
       'Pending': 'bg-slate-800 text-slate-400 border border-slate-700',
-      'In_Progress': 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+      'In_Progress': 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
       'Completed': 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
     };
     return classes[status] || '';

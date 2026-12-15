@@ -94,7 +94,7 @@ const AppContent: React.FC = () => {
       <BroadcastModal />
 
       {activeReminderAlarm && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-955/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
           <div className="glass rounded-3xl p-8 max-w-sm w-full text-center space-y-6 border border-brand-500/30 shadow-2xl animate-shake">
             <div className="w-20 h-20 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto text-4xl animate-ring-bell shadow-[0_0_20px_rgba(244,63,94,0.4)]">
               🔔
@@ -195,7 +195,7 @@ const AppContent: React.FC = () => {
               </button>
               <button
                 onClick={() => customDialog.onResolve(null)}
-                className="w-1/2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-305 text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center"
+                className="w-1/2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors cursor-pointer text-center"
               >
                 Cancel
               </button>

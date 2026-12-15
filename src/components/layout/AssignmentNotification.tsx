@@ -135,7 +135,7 @@ export const AssignmentNotification: React.FC = () => {
           {/* Close */}
           <button
             onClick={() => setAssignmentNotification(null)}
-            className="text-slate-550 hover:text-slate-300 transition-colors p-1 flex-shrink-0"
+            className="text-slate-500 hover:text-slate-300 transition-colors p-1 flex-shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -156,7 +156,7 @@ export const AssignmentNotification: React.FC = () => {
           </button>
           <button
             onClick={() => setAssignmentNotification(null)}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold transition-all border border-slate-850 cursor-pointer"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold transition-all border border-slate-800 cursor-pointer"
           >
             Dismiss
           </button>

@@ -346,12 +346,12 @@ export const TaskDetailsModal: React.FC = () => {
 
   const statusOptions = [
     { value: 'Pending',     label: 'Pending',     icon: '⏳', activeClass: 'bg-slate-700 text-slate-200 border-slate-600' },
-    { value: 'In_Progress', label: 'In Progress',  icon: '🔄', activeClass: 'bg-blue-600/80 text-blue-100 border-blue-500' },
+    { value: 'In_Progress', label: 'In Progress',  icon: '🔄', activeClass: 'bg-sky-600/80 text-sky-100 border-sky-500' },
     { value: 'Completed',   label: 'Completed',    icon: '✅', activeClass: 'bg-emerald-600/80 text-emerald-100 border-emerald-500' },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-4 bg-slate-955/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
       <div className="bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-4xl p-4 sm:p-6 space-y-4 sm:space-y-6 flex flex-col max-h-[95vh] sm:max-h-[90vh] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -537,7 +537,7 @@ export const TaskDetailsModal: React.FC = () => {
                         <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-200">
                           <span className="text-[10px] uppercase font-bold text-slate-500">🎤 Voice Attached</span>
                           <audio src={newCommentVoiceUrl} controls className="h-6 flex-grow text-xs" />
-                          <button onClick={cancelVoiceRecord} className="p-1 rounded-full bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors" title="Discard Voice">
+                          <button onClick={cancelVoiceRecord} className="p-1 rounded-full bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors" title="Discard Voice">
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                           </button>
                         </div>
@@ -547,7 +547,7 @@ export const TaskDetailsModal: React.FC = () => {
                           <span className="text-[10px] uppercase font-bold text-slate-500 pt-1 block w-24">🖼️ Image Attached</span>
                           <div className="relative inline-block rounded overflow-hidden">
                             <img src={newCommentImageUrl} alt="Attachment Preview" className="max-w-[150px] max-h-[100px] object-cover" />
-                            <button onClick={() => setNewCommentImageUrl('')} className="absolute top-1 right-1 p-1 rounded-full bg-red-500 text-white shadow hover:bg-red-600 transition-colors" title="Remove Image">
+                            <button onClick={() => setNewCommentImageUrl('')} className="absolute top-1 right-1 p-1 rounded-full bg-rose-500 text-white shadow hover:bg-rose-600 transition-colors" title="Remove Image">
                               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                             </button>
                           </div>
@@ -565,7 +565,7 @@ export const TaskDetailsModal: React.FC = () => {
                         />
                         
                         {/* Image Upload Button */}
-                        <label className="p-2 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-350 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors flex-shrink-0 cursor-pointer" title="Attach Image">
+                        <label className="p-2 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors flex-shrink-0 cursor-pointer" title="Attach Image">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
@@ -587,7 +587,7 @@ export const TaskDetailsModal: React.FC = () => {
                           onMouseUp={stopVoiceRecord}
                           onTouchStart={(e) => { e.preventDefault(); startVoiceRecord(); }}
                           onTouchEnd={(e) => { e.preventDefault(); stopVoiceRecord(); }}
-                          className={`p-2 rounded-lg transition-colors flex-shrink-0 cursor-pointer ${voiceRecordingState === 'recording' ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]' : 'bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-350 hover:text-slate-900 dark:hover:text-white'}`}
+                          className={`p-2 rounded-lg transition-colors flex-shrink-0 cursor-pointer ${voiceRecordingState === 'recording' ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_15px_rgba(244,63,94,0.5)]' : 'bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}
                           title="Hold to Record Voice"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -634,7 +634,7 @@ export const TaskDetailsModal: React.FC = () => {
                             {c.authorId === currentDetailTask.createdBy ? (
                               <span className="px-1.5 py-0.5 rounded text-[8px] bg-brand-500/20 text-brand-300 border border-brand-500/30 ml-1 font-bold">Assigner</span>
                             ) : c.authorId === currentDetailTask.assignedTo ? (
-                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/20 text-emerald-350 border border-emerald-500/30 ml-1 font-bold">Assignee Response</span>
+                              <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 ml-1 font-bold">Assignee Response</span>
                             ) : (
                               <span className="text-[9px] text-slate-500">({c.authorRole})</span>
                             )}
@@ -643,7 +643,7 @@ export const TaskDetailsModal: React.FC = () => {
                         </div>
                         {c.text && <p className="text-xs text-slate-700 dark:text-slate-200">{c.text}</p>}
                         {c.voiceUrl && (
-                          <div className="flex items-center gap-2 bg-slate-955/60 p-2 rounded border border-slate-800">
+                          <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded border border-slate-800">
                             <span className="text-[10px] text-amber-400">🎤</span>
                             <audio src={c.voiceUrl} controls className="h-6 flex-grow text-xs" />
                           </div>
@@ -669,7 +669,7 @@ export const TaskDetailsModal: React.FC = () => {
 
               {/* Transfer task (Admin Only) */}
               {userRole === 'Admin' && (
-                <div className="bg-slate-955/40 p-4 border border-slate-800 rounded-xl space-y-3">
+                <div className="bg-slate-950/40 p-4 border border-slate-800 rounded-xl space-y-3">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">🔀 Transfer Task</h4>
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
@@ -754,7 +754,7 @@ export const TaskDetailsModal: React.FC = () => {
                             value={transferReason}
                             onChange={(e) => setTransferReason(e.target.value)}
                             rows={2}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-350 focus:outline-none focus:border-brand-500 placeholder-slate-500"
+                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-brand-500 placeholder-slate-500"
                           />
                         ) : (
                           <div className="space-y-2">
@@ -787,7 +787,7 @@ export const TaskDetailsModal: React.FC = () => {
 
                         <button
                           onClick={handleTransferConfirm}
-                          className="w-full h-10 flex items-center justify-center bg-brand-600 hover:bg-brand-555 text-white rounded-lg text-[10px] font-semibold transition-all"
+                          className="w-full h-10 flex items-center justify-center bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-[10px] font-semibold transition-all"
                         >
                           Confirm Transfer
                         </button>
@@ -798,12 +798,12 @@ export const TaskDetailsModal: React.FC = () => {
               )}
 
               {/* Progress Controls */}
-              <div className="bg-slate-955/40 p-4 border border-slate-800 rounded-xl space-y-4 text-xs">
+              <div className="bg-slate-950/40 p-4 border border-slate-800 rounded-xl space-y-4 text-xs">
                 <h4 className="font-semibold text-slate-400 uppercase tracking-wider">Status Control</h4>
 
                 {/* Execution Status — Selection Buttons */}
                 <div className="space-y-2">
-                  <label className="text-[10px] text-slate-550 uppercase font-semibold">Execution Status</label>
+                  <label className="text-[10px] text-slate-500 uppercase font-semibold">Execution Status</label>
                   <div className="grid grid-cols-3 gap-2">
                     {statusOptions.map(opt => (
                       <button
